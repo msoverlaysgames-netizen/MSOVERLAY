@@ -261,15 +261,7 @@ footer{border-top:1px solid var(--line);padding:22px 20px;text-align:center;colo
       <div class="admin-entry" id="adminEntry"><button class="admin-link" onclick="showWorkspace('admin')">⚙ Administrador</button></div>
       <div id="adminWorkspace" class="workspace-panel admin-panel" hidden>
         <div class="panel-intro"><h3>Panel de administración</h3><p>Administra los personajes, fondos y juegos disponibles. Cada juego conserva su propio catálogo y configuración.</p><p class="hint"><strong>Acceso privado:</strong> este panel solo aparece al iniciar sesión con la cuenta administradora autorizada.</p></div>
-        <div class="editor-card" id="msvPublishLocalCard" style="max-width:100%;margin:0 0 18px;border-color:#1687ff;">
-          <h4>PUBLICAR DATOS DE ESTE DOCUMENTO LOCAL</h4>
-          <p class="hint">Recupera los juegos, personajes y diseños guardados en este navegador y publícalos en Supabase para que todos puedan verlos desde la página. Primero se descarga una copia de seguridad. Los datos locales no se borran.</p>
-          <div class="action-row" style="margin-top:12px">
-            <button type="button" class="primary-action" id="msvPublishLocalButton" onclick="msvPublishLocalData()">☁ ENVIAR Y PUBLICAR MIS DATOS</button>
-            <span id="msvPublishLocalStatus" class="save-status" aria-live="polite">Primero inicia sesión con la cuenta administradora.</span>
-          </div>
-          <div id="msvPublishLocalSummary" class="hint" style="margin-top:10px"></div>
-        </div>
+
         <div class="msv-admin-tabs" role="tablist">
           <button type="button" class="msv-admin-tab active" id="msvAdminTabGames" onclick="msvAdminSection('games')">Juegos y personajes</button>
           <button type="button" class="msv-admin-tab" id="msvAdminTabOverlay" onclick="msvAdminSection('overlay')">Editar Overlay</button>
@@ -945,7 +937,7 @@ async function msvInitOverlayEditor(){
   if(!sel.options.length)sel.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
   sel.value=activeMSVGame?.code||sel.value||'MK11';msvEditorState.game=sel.value;msvEditorLoadSelected();
   sel.onchange=()=>{msvEditorState.game=sel.value;activeMSVGame={name:opts.find(o=>o[0]===sel.value)?.[1]||sel.value,code:sel.value};msvEditorLoadSelected()};msvEditorFitStage();
-  const bg=document.getElementById('msvOverlayPngInput');if(bg&&!bg.dataset.bound){bg.dataset.bound='1';bg.addEventListener('change',e=>msvEditorHandleBackground(e.target.files[0]))}
+  const bg=document.getElementById('msvOverlayPngInput');if(bg&&!bg.dataset.bound){bg.dataset.bound='1';bg.addEventListener('change',e=>{const file=e.target.files?.[0];msvEditorHandleBackground(file);e.target.value=''})}
   const im=document.getElementById('msvOverlayImageInput');if(im&&!im.dataset.bound){im.dataset.bound='1';im.addEventListener('change',e=>{msvEditorHandleImage(e.target.files[0]);e.target.value=''})}
   const bn=document.getElementById('msvOverlayBannerInput');if(bn&&!bn.dataset.bound){bn.dataset.bound='1';bn.addEventListener('change',e=>{msvEditorHandleBanner(e.target.files[0]);e.target.value=''})}
   const toolbar=document.querySelector('.msv-editor-toolbar');if(toolbar&&!toolbar.dataset.actionsBound){toolbar.dataset.actionsBound='1';toolbar.addEventListener('click',e=>{const b=e.target.closest('[data-msv-action]');if(!b)return;const action=b.dataset.msvAction;if(action==='text'||action==='flag')msvAddOverlayLayer(action);else if(action==='image')msvUploadOverlayImageClick();else if(action==='banner')msvUploadOverlayBannerClick();})}
@@ -999,7 +991,7 @@ function msvEditorRenderProps(){
 function msvConfirmTextColor(){const o=msvEditorCurrent(),l=o?.layers?.find(x=>x.id===msvEditorState.selectedLayerId);if(!l||l.type!=='text')return;const color=document.getElementById('msvPropColor')?.value;if(!/^#[0-9a-f]{6}$/i.test(color||''))return;l.color=color;o.updatedAt=Date.now();msvEditorPersistCurrent();msvEditorRender();const st=document.getElementById('msvEditorStatus');if(st)st.textContent='Color confirmado · '+color;setTimeout(()=>{if(st&&st.textContent.startsWith('Color confirmado'))st.textContent='Editor listo · 1920 × 1080'},1600)}
 function msvEditorApplyProps(){const o=msvEditorCurrent(),l=o?.layers?.find(x=>x.id===msvEditorState.selectedLayerId);if(!l)return;const val=id=>document.getElementById(id)?.value;l.name=val('msvPropName')||l.name;l.opacity=Math.max(0,Math.min(1,Number(val('msvPropOpacity')??1)));['X','Y','W','H'].forEach(k=>{const n=Number(val('msvProp'+k));if(Number.isFinite(n))l[{X:'x',Y:'y',W:'w',H:'h'}[k]]=Math.max(k==='W'||k==='H'?20:0,n)});if(l.type==='text'){l.bind=val('msvPropBind')||l.bind;l.family=val('msvPropFamily')||l.family;l.font=Math.max(8,Number(val('msvPropFont')||l.font));l.color=val('msvPropColor')||l.color;l.weight=Number(val('msvPropWeight')||l.weight);l.align=val('msvPropAlign')||l.align;l.text=val('msvPropText')||''}else if(l.type==='flag'){l.bind=val('msvPropBind')||l.bind}o.updatedAt=Date.now();msvEditorPersistCurrent();msvEditorRender()}
 function msvEditorPersistCurrent(){const g=msvOverlayGame(msvEditorState.game),o=g.overlays.find(x=>x.id===msvEditorState.overlayId);if(!o)return false;g.selectedId=o.id;const saved=msvOverlaySaveGame(msvEditorState.game,g);if(saved)msvScheduleOverlayCatalogPublish();return saved}
-function msvEditorPointerDown(e){const layer=e.target.closest('.msv-editor-layer');if(!layer||layer.classList.contains('msv-editor-bg'))return;const id=layer.dataset.id;const o=msvEditorCurrent(),l=o.layers.find(x=>x.id===id);if(!l)return;msvEditorState.selectedLayerId=id;msvEditorRenderProps();const stage=e.currentTarget.getBoundingClientRect();const resizing=e.target.classList.contains('resize-handle');const dr={resizing,startX:e.clientX,startY:e.clientY,x:l.x,y:l.y,w:l.w,h:l.h,scaleX:1920/stage.width,scaleY:1080/stage.height};msvEditorState.drag=dr;const move=ev=>{if(msvEditorState.drag!==dr)return;const dx=(ev.clientX-dr.startX)*dr.scaleX,dy=(ev.clientY-dr.startY)*dr.scaleY;if(dr.resizing){l.w=Math.max(20,dr.w+dx);l.h=Math.max(20,dr.h+dy);layer.style.width=l.w+'px';layer.style.height=l.h+'px'}else{l.x=Math.max(0,Math.min(1920-l.w,dr.x+dx));l.y=Math.max(0,Math.min(1080-l.h,dr.y+dy));layer.style.left=l.x+'px';layer.style.top=l.y+'px'}const x=document.getElementById('msvPropX'),y=document.getElementById('msvPropY'),w=document.getElementById('msvPropW'),h=document.getElementById('msvPropH');if(x)x.value=Math.round(l.x);if(y)y.value=Math.round(l.y);if(w)w.value=Math.round(l.w);if(h)h.value=Math.round(l.h)};const up=()=>{msvEditorState.drag=null;msvEditorPersistCurrent();msvEditorRender();document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);e.preventDefault();}
+function msvEditorPointerDown(e){const layer=e.target.closest('.msv-editor-layer');if(!layer||layer.classList.contains('msv-editor-bg'))return;const id=layer.dataset.id;const o=msvEditorCurrent(),l=o.layers.find(x=>x.id===id);if(!l)return;msvEditorState.selectedLayerId=id;layer.classList.add('selected');stage.querySelectorAll('.msv-editor-layer[data-id]').forEach(el=>{if(el!==layer)el.classList.remove('selected')});msvEditorRenderProps();const stage=e.currentTarget.getBoundingClientRect();const resizing=e.target.classList.contains('resize-handle');const dr={resizing,startX:e.clientX,startY:e.clientY,x:l.x,y:l.y,w:l.w,h:l.h,scaleX:1920/stage.width,scaleY:1080/stage.height};msvEditorState.drag=dr;const move=ev=>{if(msvEditorState.drag!==dr)return;const dx=(ev.clientX-dr.startX)*dr.scaleX,dy=(ev.clientY-dr.startY)*dr.scaleY;if(dr.resizing){l.w=Math.max(20,dr.w+dx);l.h=Math.max(20,dr.h+dy);layer.style.width=l.w+'px';layer.style.height=l.h+'px'}else{l.x=Math.max(0,Math.min(1920-l.w,dr.x+dx));l.y=Math.max(0,Math.min(1080-l.h,dr.y+dy));layer.style.left=l.x+'px';layer.style.top=l.y+'px'}const x=document.getElementById('msvPropX'),y=document.getElementById('msvPropY'),w=document.getElementById('msvPropW'),h=document.getElementById('msvPropH');if(x)x.value=Math.round(l.x);if(y)y.value=Math.round(l.y);if(w)w.value=Math.round(l.w);if(h)h.value=Math.round(l.h)};const up=()=>{msvEditorState.drag=null;msvEditorPersistCurrent();msvEditorRenderLayers();msvEditorRenderProps();msvEditorRenderOverlayList();document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);e.preventDefault();}
 function msvAddOverlayLayer(type){
   const o=msvEditorCurrent();
   const status=document.getElementById('msvEditorStatus');
@@ -1015,15 +1007,17 @@ function msvAddOverlayLayer(type){
   catch(err){console.warn('MSOVERLAY: no se pudo persistir la nueva capa.',err);if(status)status.textContent=isFlag?'Bandera agregada; no se pudo guardar todavía.':'Texto agregado; no se pudo guardar todavía.'}
 }
 function msvUploadOverlayClick(){document.getElementById('msvOverlayPngInput')?.click()}
-function msvUploadOverlayImageClick(){document.getElementById('msvOverlayImageInput')?.click()}
+function msvUploadOverlayImageClick(){msvEditorState.pendingImageOverlayId=msvEditorState.overlayId;document.getElementById('msvOverlayImageInput')?.click()}
 function msvUploadOverlayBannerClick(){document.getElementById('msvOverlayBannerInput')?.click()}
-function msvEditorHandleBackground(file){if(!file)return;const status=document.getElementById('msvEditorStatus');if(status)status.textContent='Preparando fondo…';msvCompressOverlayImage(file,1920,1080,1200000).then(({data})=>{const o=msvEditorCurrent();if(!o)throw new Error('No hay un overlay seleccionado.');const previous=o.png;o.png=data;o.updatedAt=Date.now();try{msvEditorPersistCurrent();msvEditorRender();const input=document.getElementById('msvOverlayPngInput');if(input)input.value='';if(status)status.textContent='Fondo cargado. Ajusta las capas sobre el diseño.'}catch(err){o.png=previous;status.textContent='No se pudo guardar el fondo: almacenamiento del navegador lleno.'}}).catch(err=>{if(status)status.textContent=err.message||'No se pudo cargar el fondo.'})}
+function msvEditorHandleBackground(file){if(!file)return;const status=document.getElementById('msvEditorStatus');if(status)status.textContent='Preparando fondo…';const targetId=msvEditorState.overlayId;msvCompressOverlayImage(file,1920,1080,1200000).then(({data})=>{const g=msvOverlayGame(msvEditorState.game);const o=g.overlays.find(x=>String(x.id)===String(targetId));if(!o)throw new Error('No hay un overlay seleccionado.');const previous=o.png;o.png=data;o.updatedAt=Date.now();try{const saved=msvOverlaySaveGame(msvEditorState.game,g);if(!saved)throw new Error('No se pudo guardar el fondo.');msvScheduleOverlayCatalogPublish();msvEditorRender();if(status)status.textContent='Fondo cargado y guardado. Ajusta las capas sobre el diseño.'}catch(err){o.png=previous;status.textContent=err.message||'No se pudo guardar el fondo.'}}).catch(err=>{if(status)status.textContent=err.message||'No se pudo cargar el fondo.'})}
 function msvCompressOverlayImage(file,maxW=1200,maxH=800,maxBytes=700000){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('No se pudo leer el archivo.'));reader.onload=()=>{const img=new Image();img.onload=()=>{const ratio=Math.min(1,maxW/(img.naturalWidth||1),maxH/(img.naturalHeight||1));const w=Math.max(1,Math.round((img.naturalWidth||1)*ratio)),h=Math.max(1,Math.round((img.naturalHeight||1)*ratio));const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');if(!ctx)return reject(new Error('No se pudo preparar la imagen.'));ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);let q=.86,data=c.toDataURL('image/webp',q);while(data.length>maxBytes&&q>.42){q-=.08;data=c.toDataURL('image/webp',q)}if(data.length>maxBytes){const ratio2=Math.sqrt(maxBytes/data.length);const w2=Math.max(160,Math.floor(w*ratio2)),h2=Math.max(120,Math.floor(h*ratio2));c.width=w2;c.height=h2;ctx.clearRect(0,0,w2,h2);ctx.drawImage(img,0,0,w2,h2);data=c.toDataURL('image/webp',.72)}resolve({data,w,h})};img.onerror=()=>reject(new Error('No se pudo leer la imagen.'));img.src=reader.result};reader.readAsDataURL(file)})}
 function msvFileToDataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(new Error('No se pudo leer la imagen.'));r.readAsDataURL(file)})}
 function msvEditorHandleImage(file){
   if(!file)return;
   const status=document.getElementById('msvEditorStatus');
-  const o=msvEditorCurrent();
+  const targetId=msvEditorState.pendingImageOverlayId||msvEditorState.overlayId;
+  const g=msvOverlayGame(msvEditorState.game);
+  const o=g.overlays.find(x=>String(x.id)===String(targetId));
   if(!o){if(status)status.textContent='Primero selecciona o crea un overlay.';return}
   if(!file.type.startsWith('image/')){if(status)status.textContent='Selecciona una imagen PNG, JPG o WEBP.';return}
   if(status)status.textContent='Preparando imagen…';
@@ -1034,9 +1028,10 @@ function msvEditorHandleImage(file){
     const fit=Math.min(1,maxW/(w||1),maxH/(h||1));
     const lw=Math.max(40,Math.round((w||1)*fit)),lh=Math.max(40,Math.round((h||1)*fit));
     const l={id:msvEditorLayerId(),type:'image',bind:'',src:data,storageSrc:data,name:file.name,x:Math.round((1920-lw)/2),y:Math.round((1080-lh)/2),w:lw,h:lh,opacity:1,visible:true,objectFit:'contain'};
-    o.layers=o.layers||[];o.layers.push(l);msvEditorState.selectedLayerId=l.id;
+    o.layers=o.layers||[];o.layers.push(l);msvEditorState.overlayId=o.id;msvEditorState.pendingImageOverlayId=null;msvEditorState.selectedLayerId=l.id;g.selectedId=o.id;
+    if(!msvOverlaySaveGame(msvEditorState.game,g))throw new Error('No se pudo guardar la imagen.');
     msvEditorRender();
-    try{msvEditorPersistCurrent();if(typeof schedulePublish==='function')schedulePublish();if(status)status.textContent='Imagen agregada y guardada.'}
+    try{msvScheduleOverlayCatalogPublish();if(status)status.textContent='Imagen agregada y guardada.'}
     catch(err){console.warn('MSOVERLAY: imagen visible pero no persistida.',err);msvOverlayIDBWrite(msvOverlayMemory||msvOverlayRead()).catch(()=>{});if(status)status.textContent='Imagen agregada; guardado local lleno, se usará respaldo.'}
   }).catch(err=>{if(status)status.textContent=err.message||'No se pudo cargar la imagen.'});
 }
@@ -1309,7 +1304,9 @@ async function msvCheckAdmin(){
     // Antes se restauraba la pantalla antes de que llegaran los datos de Supabase,
     // por lo que los controles quedaban vacíos aunque localStorage ya tuviera los personajes.
     await msvLoadPublishedData(client);
-    if(data?.session)msvRestorePageState();
+    // Los datos publicados por administración son el catálogo público de la página.
+    // También se reconstruye la interfaz para visitantes sin iniciar sesión.
+    msvRestorePageState();
   }catch(e){
     console.error('MSOVERLAY: no se pudo recuperar la sesión de Supabase:',e);
     msvRenderAuthState(null);
