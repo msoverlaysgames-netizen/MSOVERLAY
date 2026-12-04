@@ -1872,6 +1872,12 @@ function msvSelectLiveOverlay(id){
  return true;
 }
 
+// El selector HTML usa onchange="msvSelectLiveOverlay(this.value)".
+// Estas funciones viven dentro del IIFE del marcador en vivo, por lo que se
+// exponen explícitamente para que el evento pueda invocarlas desde el HTML.
+window.msvSelectLiveOverlay=msvSelectLiveOverlay;
+window.refreshMSVLiveOverlayStyles=refreshMSVLiveOverlayStyles;
+
 function markerData(){
  const original=gameData(),code=gameCode(),players=Array.isArray(original.players)?original.players:[{},{}];
  let overlayConfig=null;
