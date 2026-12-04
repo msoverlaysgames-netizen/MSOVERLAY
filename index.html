@@ -695,6 +695,8 @@ const MSV_OVERLAY_STORE='msv_overlay_editor_v3';
 let msvOverlayMemory=null;
 let msvOverlayIDBReady=false;
 let msvEditorState={game:'MK11',overlayId:null,selectedLayerId:null,drag:null};
+// Selección activa del marcador en vivo: mantiene sincronizados selector, etiqueta y previsualización.
+let msvLiveSelectedOverlayId=null;
 const MSV_BINDINGS=[
   ['custom','Texto personalizado'],['p1.name','Nombre P1'],['p1.team','Clan / equipo P1'],['p1.region','Región P1'],['p1.score','Rondas / score P1'],['p1.flag','Bandera P1'],
   ['p2.name','Nombre P2'],['p2.team','Clan / equipo P2'],['p2.region','Región P2'],['p2.score','Rondas / score P2'],['p2.flag','Bandera P2'],
@@ -903,7 +905,7 @@ function msvOverlayGame(code){
  return g;
 }
 function msvOverlaySaveGame(code,data){const all=msvOverlayRead();all[code]=data;return msvOverlayWrite(all)}
-function msvGetSelectedOverlayConfig(code){const g=msvOverlayGame(code);const o=g.overlays.find(x=>String(x.id)===String(g.selectedId))||g.overlays[0];return o?JSON.parse(JSON.stringify(o)):null}
+function msvGetSelectedOverlayConfig(code,preferredId){const g=msvOverlayGame(code);const wanted=preferredId!=null&&String(preferredId)!==''?preferredId:(msvLiveSelectedOverlayId!=null?msvLiveSelectedOverlayId:g.selectedId);const o=g.overlays.find(x=>String(x.id)===String(wanted))||g.overlays.find(x=>String(x.id)===String(g.selectedId))||g.overlays[0];return o?JSON.parse(JSON.stringify(o)):null}
 function msvEditorNewId(){return 'ov_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
 function msvEditorLayerId(){return 'ly_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6)}
 function msvEditorEsc(v){return String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
@@ -1798,8 +1800,29 @@ function gameData(){try{return typeof msvGameData==='function'?msvGameData():{pl
 function gameCode(){try{return typeof msvKey==='function'?msvKey():'MK11'}catch(e){return 'MK11'}}
 function countryCode(p){let code=String(p?.countryCode||'').trim().toLowerCase();if(!code){const raw=String(p?.countryName||p?.country||'').trim();try{if(raw&&typeof msvResolveCountry==='function')code=String(msvResolveCountry(raw)?.code||'').toLowerCase()}catch(e){}}return /^[a-z]{2}$/.test(code)?code:''}
 function fitScale(root){const w=Math.max(320,window.innerWidth||1280);const h=Math.max(180,window.innerHeight||720);const scale=Math.min(w/1920,h/1080);root.style.transform=`scale(${scale})`;root.style.width='1920px';root.style.height='1080px'}
-function refreshMSVLiveOverlayStyles(){const sel=document.getElementById('msvScoreStyle');if(!sel)return;const code=gameCode();const g=typeof msvOverlayGame==='function'?msvOverlayGame(code):{overlays:[],selectedId:null};const overlays=Array.isArray(g.overlays)?g.overlays:[];sel.innerHTML=overlays.map(o=>`<option value="${o.id}">${String(o.name||'Overlay').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('')||'<option value="">No hay overlays guardados</option>';let selected=overlays.find(x=>String(x.id)===String(g.selectedId));if(!selected&&overlays.length){selected=overlays[0];g.selectedId=selected.id;msvOverlaySaveGame(code,g)}if(selected)sel.value=String(selected.id);else sel.value='';const label=document.getElementById('msvSelectedMarkerLabel');if(label)label.textContent=selected?'SELECCIONADO · '+String(selected.name||'OVERLAY').toUpperCase():'SIN OVERLAY';}
-function msvSelectLiveOverlay(id){const code=gameCode();const g=typeof msvOverlayGame==='function'?msvOverlayGame(code):{overlays:[]};const chosen=g.overlays?.find(o=>String(o.id)===String(id));if(!chosen)return;g.selectedId=chosen.id;msvOverlaySaveGame(code,g);const sel=document.getElementById('msvScoreStyle');if(sel)sel.value=String(chosen.id);const label=document.getElementById('msvSelectedMarkerLabel');if(label)label.textContent='SELECCIONADO · '+String(chosen.name||'OVERLAY').toUpperCase();renderPreview();schedulePublish?.();msvScheduleOverlayCatalogPublish();}
+function refreshMSVLiveOverlayStyles(){
+ const sel=document.getElementById('msvScoreStyle');if(!sel)return;
+ const code=gameCode();const g=typeof msvOverlayGame==='function'?msvOverlayGame(code):{overlays:[],selectedId:null};
+ const overlays=Array.isArray(g.overlays)?g.overlays:[];
+ sel.innerHTML=overlays.map(o=>`<option value="${String(o.id).replace(/&/g,'&amp;').replace(/\"/g,'&quot;').replace(/</g,'&lt;')}">${String(o.name||'Overlay').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('')||'<option value="">No hay overlays guardados</option>';
+ let selected=overlays.find(x=>String(x.id)===String(msvLiveSelectedOverlayId!=null?msvLiveSelectedOverlayId:g.selectedId));
+ if(!selected&&overlays.length)selected=overlays.find(x=>String(x.id)===String(g.selectedId))||overlays[0];
+ if(selected){msvLiveSelectedOverlayId=selected.id;g.selectedId=selected.id;msvOverlaySaveGame(code,g);sel.value=String(selected.id)}else{msvLiveSelectedOverlayId=null;sel.value=''}
+ const label=document.getElementById('msvSelectedMarkerLabel');
+ if(label){label.textContent=selected?'SELECCIONADO · '+String(selected.name||'OVERLAY').toUpperCase():'SIN OVERLAY';label.title=selected?'Diseño activo: '+String(selected.name||'Overlay'):'No hay un estilo activo'}
+ if(typeof renderPreview==='function')renderPreview();
+}
+function msvSelectLiveOverlay(id){
+ const code=gameCode();const g=typeof msvOverlayGame==='function'?msvOverlayGame(code):{overlays:[]};
+ const chosen=(g.overlays||[]).find(o=>String(o.id)===String(id));if(!chosen)return;
+ // Guardar primero el ID exacto y usar el mismo objeto elegido para toda la interfaz.
+ msvLiveSelectedOverlayId=chosen.id;g.selectedId=chosen.id;msvOverlaySaveGame(code,g);
+ const sel=document.getElementById('msvScoreStyle');if(sel)sel.value=String(chosen.id);
+ const label=document.getElementById('msvSelectedMarkerLabel');if(label){label.textContent='SELECCIONADO · '+String(chosen.name||'OVERLAY').toUpperCase();label.title='Diseño activo: '+String(chosen.name||'Overlay')}
+ renderPreview(chosen);
+ schedulePublish?.();msvScheduleOverlayCatalogPublish();
+}
+
 function markerData(){
  const original=gameData(),code=gameCode(),players=Array.isArray(original.players)?original.players:[{},{}];
  let overlayConfig=null;
@@ -1827,7 +1850,7 @@ function markerData(){
 }
 function markerUrl(){return 'scoreboards/custom_overlay.html'}
 function selectedMarker(){return 'Overlay personalizado'}
-function renderPreview(){
+function renderPreview(configOverride){
  const host=document.getElementById('msvMarkerPreview');
  if(!host)return;
  host.innerHTML='';
@@ -1840,7 +1863,7 @@ function renderPreview(){
  stage.id='msvLivePreviewStage';
  stage.style.cssText='position:absolute;left:0;top:0;width:1920px;height:1080px;background:transparent;overflow:hidden;transform-origin:top left;';
  host.appendChild(stage);
- const cfg=msvGetSelectedOverlayConfig(gameCode());
+ const cfg=configOverride?JSON.parse(JSON.stringify(configOverride)):msvGetSelectedOverlayConfig(gameCode(),msvLiveSelectedOverlayId);
  const d=gameData();
  if(!cfg){
    const msg=document.createElement('div');
