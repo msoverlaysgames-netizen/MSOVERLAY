@@ -838,15 +838,46 @@ async function msvPublishOverlayCatalog(){
   return true;
 }
 async function msvLoadPublishedData(client){
+  // El catálogo publicado en Supabase es la fuente de verdad para todas las cuentas.
+  // Primero se instala en memoria (la lectura del marcador usa esta memoria) y luego
+  // se intenta guardar una copia local; un localStorage lleno no debe bloquear la vista.
+  window.msvPublishedCatalogLoaded=false;
+  window.msvPublishedCatalogUpdatedAt=null;
   try{
-    const {data,error}=await client.from(MSV_PUBLIC_DATA_TABLE).select('payload,updated_at').eq('id','main').maybeSingle();
-    if(error)throw error;if(!data?.payload)return false;
+    const {data,error}=await client.from(MSV_PUBLIC_DATA_TABLE)
+      .select('payload,updated_at').eq('id','main').maybeSingle();
+    if(error)throw error;
+    if(!data?.payload||typeof data.payload!=='object'){
+      console.warn('MSOVERLAY: Supabase no devolvió el registro público main. Revisa la política SELECT de msv_public_data.');
+      return false;
+    }
     const payload=data.payload;
-    if(payload.gameData&&Object.keys(payload.gameData).length){localStorage.setItem(MSV_STORE,JSON.stringify(payload.gameData));}
-    if(payload.overlayData&&Object.keys(payload.overlayData).length){const shared=msvBuildSharedOverlayCatalog(payload.overlayData);localStorage.setItem(MSV_OVERLAY_STORE,JSON.stringify(shared));msvOverlayMemory=shared;try{await msvOverlayIDBWrite(shared)}catch(e){console.warn('MSOVERLAY: no se pudo duplicar la copia en IndexedDB.',e)}}
+    if(payload.gameData&&Object.keys(payload.gameData).length){
+      try{localStorage.setItem(MSV_STORE,JSON.stringify(payload.gameData))}
+      catch(e){console.warn('MSOVERLAY: no se pudo guardar la copia local de los juegos; se conserva la copia publicada en memoria.',e)}
+    }
+    if(payload.overlayData&&Object.keys(payload.overlayData).length){
+      const shared=msvBuildSharedOverlayCatalog(JSON.parse(JSON.stringify(payload.overlayData)));
+      // Asignar antes de cualquier operación de almacenamiento: así la cuenta pública
+      // renderiza el catálogo remoto aunque localStorage o IndexedDB estén llenos.
+      msvOverlayMemory=shared;
+      try{localStorage.setItem(MSV_OVERLAY_STORE,JSON.stringify(shared))}
+      catch(e){console.warn('MSOVERLAY: no se pudo guardar la copia local de los overlays publicados.',e)}
+      try{await msvOverlayIDBWrite(shared)}
+      catch(e){console.warn('MSOVERLAY: no se pudo duplicar la copia publicada en IndexedDB.',e)}
+    }else{
+      console.warn('MSOVERLAY: el registro público no contiene overlayData.');
+      return false;
+    }
+    window.msvPublishedCatalogLoaded=true;
+    window.msvPublishedCatalogUpdatedAt=data.updated_at||payload.publishedAt||null;
     return true;
-  }catch(e){console.warn('MSOVERLAY: todavía no se pudieron cargar los datos publicados:',e.message);return false}
+  }catch(e){
+    console.warn('MSOVERLAY: no se pudieron cargar los datos publicados desde Supabase. Comprueba la política SELECT para anon/authenticated en msv_public_data:',e.message);
+    return false;
+  }
 }
+
 async function msvPublishLocalData(){
   const status=document.getElementById('msvPublishLocalStatus'),summary=document.getElementById('msvPublishLocalSummary'),button=document.getElementById('msvPublishLocalButton');
   const say=t=>{if(status)status.textContent=t};
@@ -1315,10 +1346,16 @@ async function msvCheckAdmin(){
     // Primero cargar el respaldo publicado y DESPUÉS reconstruir la interfaz.
     // Antes se restauraba la pantalla antes de que llegaran los datos de Supabase,
     // por lo que los controles quedaban vacíos aunque localStorage ya tuviera los personajes.
-    await msvLoadPublishedData(client);
+    const publishedCatalogLoaded=await msvLoadPublishedData(client);
     // Los datos publicados por administración son el catálogo público de la página.
     // También se reconstruye la interfaz para visitantes sin iniciar sesión.
     msvRestorePageState();
+    if(publishedCatalogLoaded){
+      requestAnimationFrame(()=>{
+        if(typeof refreshMSVLiveOverlayStyles==='function')refreshMSVLiveOverlayStyles();
+        if(typeof renderPreview==='function')renderPreview();
+      });
+    }
   }catch(e){
     console.error('MSOVERLAY: no se pudo recuperar la sesión de Supabase:',e);
     msvRenderAuthState(null);
