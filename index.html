@@ -903,7 +903,7 @@ function msvOverlayGame(code){
  return g;
 }
 function msvOverlaySaveGame(code,data){const all=msvOverlayRead();all[code]=data;return msvOverlayWrite(all)}
-function msvGetSelectedOverlayConfig(code){const g=msvOverlayGame(code);const o=g.overlays.find(x=>x.id===g.selectedId)||g.overlays[0];return o?JSON.parse(JSON.stringify(o)):null}
+function msvGetSelectedOverlayConfig(code){const g=msvOverlayGame(code);const o=g.overlays.find(x=>String(x.id)===String(g.selectedId))||g.overlays[0];return o?JSON.parse(JSON.stringify(o)):null}
 function msvEditorNewId(){return 'ov_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
 function msvEditorLayerId(){return 'ly_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6)}
 function msvEditorEsc(v){return String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
