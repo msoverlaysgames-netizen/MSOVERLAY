@@ -5,15 +5,15 @@
 <title>Mi cuenta | MSOVERLAY</title>
 <style>
 :root{--blue:#1687ff;--bg:#090a0e;--panel:#12141b;--line:rgba(255,255,255,.1);--muted:#a4a9b5}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1687ff30,transparent 45%),var(--bg);color:#f7f7fa;font-family:Inter,Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:24px}.top{position:fixed;top:0;left:0;right:0;height:70px;padding:0 clamp(18px,5vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#090a0edb}.brand{font-weight:900;letter-spacing:2px}.brand b{color:var(--blue)}.topright{display:flex;gap:12px;align-items:center}.top a{color:#fff;text-decoration:none;font-size:13px}.lang button{background:#151923;border:1px solid var(--line);color:#fff;border-radius:8px;padding:8px;cursor:pointer}.lang button.active{border-color:var(--blue)}.card{width:min(460px,100%);margin-top:65px;padding:34px;background:linear-gradient(145deg,#171b25,#101218);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 80px #0008}.eyebrow{text-align:center;color:#63b4ff;font-size:11px;letter-spacing:3px;font-weight:800}.card h1{text-align:center;margin:13px 0 8px;font-size:30px}.intro{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 25px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}.tabs button{background:#0c0f16;color:#aeb4c1;border:1px solid var(--line);padding:11px;border-radius:9px;cursor:pointer;font-weight:700}.tabs button.active{background:#1687ff20;border-color:var(--blue);color:#fff}label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px;color:#dfe4ed}input{width:100%;padding:13px 14px;border-radius:9px;border:1px solid #303644;background:#0a0d13;color:white;outline:none;font:inherit}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1687ff20}.primary{width:100%;margin-top:20px;border:0;border-radius:9px;padding:14px;background:linear-gradient(100deg,#0874e8,#2398ff);color:white;font-weight:900;letter-spacing:1px;cursor:pointer}.primary:disabled{opacity:.5;cursor:wait}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin-top:15px;text-align:center}.status{margin-top:14px;padding:11px;border-radius:9px;font-size:13px;line-height:1.5;display:none}.status.show{display:block}.status.error{background:#ff45451a;color:#ffaaaa;border:1px solid #ff454544}.status.ok{background:#1687ff1a;color:#a9d5ff;border:1px solid #1687ff55}.hidden{display:none!important}.back{display:block;text-align:center;margin-top:20px;color:#8ebfff;text-decoration:none;font-size:13px}@media(max-width:480px){.card{padding:25px 20px}.top{padding:0 14px}.brand{font-size:14px}}
-.success-page{display:none;min-height:100vh;width:100%;place-items:center;text-align:center;padding:28px;background:radial-gradient(ellipse at 50% -10%,#1687ff30,transparent 45%),var(--bg)}.success-box{width:min(520px,100%);padding:42px 30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#171b25,#101218);box-shadow:0 24px 80px #0008}.success-mark{width:68px;height:68px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;background:#1687ff20;border:1px solid #1687ff66;color:#70bdff;font-size:34px;font-weight:900}.success-box h1{font-size:28px;margin:0 0 12px}.success-box p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}.success-box .primary{display:block;text-decoration:none;box-sizing:border-box}@media(max-width:480px){.success-box{padding:32px 22px}}</style></head>
+</style></head>
 <body>
-<header class="top"><div class="brand">MS<b>V</b> · MSOVERLAY</div><div class="topright"><a href="./Index.html" data-t="home">Inicio</a><div class="lang"><button id="es" class="active">🇪🇸 ES</button><button id="en">🇺🇸 EN</button></div></div></header>
-<section id="successPage" class="success-page" aria-live="polite"><div class="success-box"><div class="success-mark">✓</div><h1 id="successTitle">¡Cuenta verificada!</h1><p id="successText">Tu correo electrónico fue confirmado correctamente. Tu cuenta de MSOVERLAY ya está activa.</p><a class="primary" href="./Index.html" id="continueButton">CONTINUAR A MSOVERLAY</a><p style="margin:18px 0 0;font-size:12px">Ya puedes iniciar sesión y disfrutar de MSOVERLAY.</p></div></section><main class="card"><div class="eyebrow">MSOVERLAY · CUENTA</div><h1 id="heading">Tu cuenta</h1><p class="intro" id="intro">Regístrate para guardar tu acceso a MSOVERLAY.</p>
+<header class="top"><div class="brand">MS<b>V</b> · MSOVERLAY</div><div class="topright"><a href="/" data-t="home">Inicio</a><div class="lang"><button id="es" class="active">🇪🇸 ES</button><button id="en">🇺🇸 EN</button></div></div></header>
+<main class="card"><div class="eyebrow">MSOVERLAY · CUENTA</div><h1 id="heading">Tu cuenta</h1><p class="intro" id="intro">Regístrate para guardar tu acceso a MSOVERLAY.</p>
 <div class="tabs"><button id="signupTab" class="active" data-t="create">Crear cuenta</button><button id="loginTab" data-t="login">Iniciar sesión</button></div>
 <form id="signupForm"><label for="username" data-t="username">Usuario</label><input id="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Tu nombre de usuario"><label for="signupEmail" data-t="email">Correo electrónico</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="correo@ejemplo.com"><label for="signupPassword" data-t="password">Contraseña</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button class="primary" type="submit" data-t="register">CREAR CUENTA</button></form>
-<section id="verifyPanel" class="hidden"><p class="hint" id="verifyMessage">Te enviamos un enlace a tu correo. Al confirmarlo, verás una página que te indicará que tu cuenta quedó verificada.</p><button class="primary" id="checkVerified" type="button">YA ME VERIFIQUÉ</button><p class="hint" id="verifyHelp">Si la confirmación se completa, te enviaremos automáticamente al inicio con tu sesión activa. Si no ocurre, pulsa el botón para comprobarla.</p></section>
+<section id="verifyPanel" class="hidden"><p class="hint" id="verifyMessage">Te enviamos un enlace a tu correo. Ábrelo para confirmar tu cuenta y luego regresa aquí.</p><button class="primary" id="checkVerified" type="button">YA ME VERIFIQUÉ</button><p class="hint" id="verifyHelp">Después de pulsar el enlace del correo, vuelve a esta página y pulsa el botón.</p></section>
 <form id="loginForm" class="hidden"><label for="loginEmail" data-t="email">Correo electrónico</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="correo@ejemplo.com"><label for="loginPassword" data-t="password">Contraseña</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Tu contraseña"><button class="primary" type="submit" data-t="enter">INICIAR SESIÓN</button></form>
-<div id="status" class="status" role="status" aria-live="polite"></div><a class="back" href="./Index.html" data-t="back">← Volver a MSOVERLAY</a></main>
+<div id="status" class="status" role="status" aria-live="polite"></div><a class="back" href="/" data-t="back">← Volver a MSOVERLAY</a></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // CONFIGURA estos dos valores con los datos públicos de tu proyecto Supabase.
@@ -21,94 +21,17 @@ const SUPABASE_URL = 'https://dpsshjohdzobnepctejo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_HtTHkY74Paakqt5zMweRog_9LXqIO9Q';
 const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PEGA_AQUI') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
 const sb = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-dpsshjohdzobnepctejo-auth-token'}}) : null;
+// MSOVERLAY usa siempre la raíz del dominio como página principal.
+const MSV_HOME_URL = new URL('/', window.location.origin).href;
 const $=id=>document.getElementById(id);let currentLang=(()=>{try{return localStorage.getItem('msv_lang')||'es'}catch(e){return'es'}})();
-const words={es:{home:'Inicio',create:'Crear cuenta',login:'Iniciar sesión',username:'Usuario',email:'Correo electrónico',password:'Contraseña',register:'CREAR CUENTA',verify:'YA ME VERIFIQUÉ',codeHint:'Abre el enlace que enviamos a tu correo y regresa a esta página.',enter:'INICIAR SESIÓN',back:'← Volver a MSOVERLAY',heading:'Tu cuenta',intro:'Regístrate para guardar tu acceso a MSOVERLAY.',userPlaceholder:'Tu nombre de usuario',emailPlaceholder:'correo@ejemplo.com',passPlaceholder:'Mínimo 8 caracteres',loginPass:'Tu contraseña',missing:'Primero debes configurar la URL y la clave pública de Supabase en este archivo.',sent:'Te enviamos un enlace de confirmación a tu correo. Ábrelo para verificar tu cuenta.',verified:'¡Correo confirmado! Tu sesión está iniciada.',logged:'¡Sesión iniciada correctamente!',duplicate:'Ese usuario ya está registrado. Prueba con otro.',generic:'No se pudo completar la operación. Revisa los datos e inténtalo de nuevo.'},en:{home:'Home',create:'Create account',login:'Log in',username:'Username',email:'Email address',password:'Password',register:'CREATE ACCOUNT',verify:'I HAVE VERIFIED',codeHint:'Open the link we sent to your email and return to this page.',enter:'LOG IN',back:'← Back to MSOVERLAY',heading:'Your account',intro:'Create an account to save your MSOVERLAY access.',userPlaceholder:'Your username',emailPlaceholder:'you@example.com',passPlaceholder:'At least 8 characters',loginPass:'Your password',missing:'Configure your Supabase URL and public key in this file first.',sent:'We sent a confirmation link to your email. Open it, then return here.',verified:'Email confirmed! You are now signed in.',logged:'You are now signed in!',duplicate:'That username is already taken. Choose another.',generic:'The request could not be completed. Check your details and try again.'}};
+const words={es:{home:'Inicio',create:'Crear cuenta',login:'Iniciar sesión',username:'Usuario',email:'Correo electrónico',password:'Contraseña',register:'CREAR CUENTA',verify:'YA ME VERIFIQUÉ',codeHint:'Abre el enlace que enviamos a tu correo y regresa a esta página.',enter:'INICIAR SESIÓN',back:'← Volver a MSOVERLAY',heading:'Tu cuenta',intro:'Regístrate para guardar tu acceso a MSOVERLAY.',userPlaceholder:'Tu nombre de usuario',emailPlaceholder:'correo@ejemplo.com',passPlaceholder:'Mínimo 8 caracteres',loginPass:'Tu contraseña',missing:'Primero debes configurar la URL y la clave pública de Supabase en este archivo.',sent:'Te enviamos un enlace de confirmación a tu correo. Ábrelo y luego regresa aquí.',verified:'¡Correo confirmado! Tu sesión está iniciada.',logged:'¡Sesión iniciada correctamente!',duplicate:'Ese usuario ya está registrado. Prueba con otro.',generic:'No se pudo completar la operación. Revisa los datos e inténtalo de nuevo.'},en:{home:'Home',create:'Create account',login:'Log in',username:'Username',email:'Email address',password:'Password',register:'CREATE ACCOUNT',verify:'I HAVE VERIFIED',codeHint:'Open the link we sent to your email and return to this page.',enter:'LOG IN',back:'← Back to MSOVERLAY',heading:'Your account',intro:'Create an account to save your MSOVERLAY access.',userPlaceholder:'Your username',emailPlaceholder:'you@example.com',passPlaceholder:'At least 8 characters',loginPass:'Your password',missing:'Configure your Supabase URL and public key in this file first.',sent:'We sent a confirmation link to your email. Open it, then return here.',verified:'Email confirmed! You are now signed in.',logged:'You are now signed in!',duplicate:'That username is already taken. Choose another.',generic:'The request could not be completed. Check your details and try again.'}};
 function msg(key){return words[currentLang][key]||words.es[key]||key}function language(lang){currentLang=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=msg(e.dataset.t));$('heading').textContent=msg('heading');$('intro').textContent=msg('intro');$('username').placeholder=msg('userPlaceholder');$('signupEmail').placeholder=$('loginEmail').placeholder=msg('emailPlaceholder');$('signupPassword').placeholder=msg('passPlaceholder');$('loginPassword').placeholder=msg('loginPass');$('es').classList.toggle('active',lang==='es');$('en').classList.toggle('active',lang==='en');try{localStorage.setItem('msv_lang',lang)}catch(e){}}
 $('es').onclick=()=>language(currentLang);$('en').onclick=()=>language('en');
 function status(text,type='ok'){const el=$('status');el.textContent=text;el.className='status show '+type}
 function tab(which){$('signupForm').classList.toggle('hidden',which!=='signup');$('loginForm').classList.toggle('hidden',which!=='login');$('verifyPanel').classList.add('hidden');$('signupTab').classList.toggle('active',which==='signup');$('loginTab').classList.toggle('active',which==='login');$('status').className='status';$('heading').textContent=which==='signup'?msg('create'):msg('login');$('intro').textContent=msg('intro')}
 $('signupTab').onclick=()=>tab('signup');$('loginTab').onclick=()=>tab('login');
-$('signupForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return status(msg('missing'),'error');const username=$('username').value.trim().toLowerCase(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;if(!/^[a-z0-9_.-]{3,24}$/.test(username))return status(currentLang==='es'?'Usa de 3 a 24 caracteres: letras, números, punto, guion o guion bajo.':'Use 3–24 characters: letters, numbers, dot, dash or underscore.','error');const b=e.submitter;b.disabled=true;try{const redirectBase=window.location.href.split('#')[0].split('?')[0];const redirectTo=(window.location.protocol==='http:'||window.location.protocol==='https:')?new URL('./registro.html',redirectBase).href:undefined;const {data,error}=await sb.auth.signUp({email,password,options:{data:{username},emailRedirectTo:redirectTo}});if(error)throw error;sessionStorage.setItem('msv_pending_email',email);sessionStorage.setItem('msv_pending_username',username);$('signupForm').classList.add('hidden');$('verifyPanel').classList.remove('hidden');$('heading').textContent=currentLang==='es'?'Confirma tu correo':'Confirm your email';$('intro').textContent=msg('sent');status(msg('sent'),'ok')}catch(err){status(/username|duplicate|unique/i.test(err.message)?msg('duplicate'):err.message||msg('generic'),'error')}finally{b.disabled=false}});
-
-let msvFinishingVerification = false;
-async function msvFinishVerifiedSession(session, showMessage=true){
-  if(msvFinishingVerification || !session?.user) return;
-  const user=session.user;
-  if(!user.email_confirmed_at && !user.confirmed_at) return;
-  msvFinishingVerification=true;
-  try{
-    // El perfil es complementario: un fallo de RLS no debe impedir el acceso.
-    const username=sessionStorage.getItem('msv_pending_username') || user.user_metadata?.username;
-    if(username){
-      const {error:profileError}=await sb.from('profiles').upsert({id:user.id,username},{onConflict:'id'});
-      if(profileError) console.warn('[MSOVERLAY] No se pudo sincronizar el perfil:',profileError.message);
-    }
-    try{sessionStorage.removeItem('msv_pending_email');sessionStorage.removeItem('msv_pending_username');}catch(_){}
-    // Mostrar una página completa de confirmación; no dejar al usuario en el formulario
-    // ni redirigirlo automáticamente antes de que pueda leer el resultado.
-    document.querySelector('.top').style.display='none';
-    document.querySelector('main.card').style.display='none';
-    $('successPage').style.display='grid';
-    $('successTitle').textContent=currentLang==='es'?'¡Cuenta verificada!':'Account verified!';
-    $('successText').textContent=currentLang==='es'
-      ?'Tu correo electrónico fue confirmado correctamente. Tu cuenta de MSOVERLAY ya está activa.'
-      :'Your email was confirmed successfully. Your MSOVERLAY account is now active.';
-    $('continueButton').textContent=currentLang==='es'?'CONTINUAR A MSOVERLAY':'CONTINUE TO MSOVERLAY';
-    document.title=currentLang==='es'?'Cuenta verificada | MSOVERLAY':'Account verified | MSOVERLAY';
-  } finally { window.setTimeout(()=>{msvFinishingVerification=false;},1500); }
-}
-
-// Supabase procesa el token del enlace al cargar esta página (detectSessionInUrl).
-if(sb){
-  sb.auth.onAuthStateChange((event,session)=>{
-    if((event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION')&&session?.user && (session.user.email_confirmed_at||session.user.confirmed_at)){
-      void msvFinishVerifiedSession(session,true);
-    }
-  });
-  sb.auth.getSession().then(({data,error})=>{
-    if(error){console.warn('[MSOVERLAY] No se pudo leer la sesión:',error.message);return;}
-    if(data.session?.user && (data.session.user.email_confirmed_at||data.session.user.confirmed_at)) void msvFinishVerifiedSession(data.session,true);
-  });
-}
-
-$('checkVerified').addEventListener('click',async()=>{
-  if(!sb)return status(msg('missing'),'error');
-  const b=$('checkVerified');b.disabled=true;
-  try{
-    const {data,error}=await sb.auth.getSession();if(error)throw error;
-    const session=data.session;
-    if(!session?.user){status(currentLang==='es'?'Todavía no hay una sesión confirmada. Abre el enlace de Gmail en este mismo navegador. Si Gmail muestra “sitio no disponible”, el enlace de confirmación de Supabase está mal configurado.':'There is no confirmed session yet. Open the Gmail link in this same browser. If Gmail shows “site unavailable”, the Supabase confirmation link is misconfigured.','error');return;}
-    if(!session.user.email_confirmed_at&&!session.user.confirmed_at){status(currentLang==='es'?'Supabase todavía no confirma tu correo. Vuelve a abrir el enlace más reciente que recibiste.':'Supabase has not confirmed your email yet. Open the latest link you received.','error');return;}
-    await msvFinishVerifiedSession(session,true);
-  }catch(err){status(err.message||msg('generic'),'error');}
-  finally{b.disabled=false;}
-});
-$('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(!sb)return status(msg('missing'),'error');
-  const b=e.submitter;
-  if(b)b.disabled=true;
-  try{
-    const {data,error}=await sb.auth.signInWithPassword({
-      email:$('loginEmail').value.trim(),
-      password:$('loginPassword').value
-    });
-    if(error)throw error;
-    if(!data || !data.user || !data.session)throw new Error(currentLang==='es'?'No se pudo establecer una sesión. Inténtalo de nuevo.':'A session could not be established. Please try again.');
-
-    const {data:sessionData,error:sessionError}=await sb.auth.getSession();
-    if(sessionError)throw sessionError;
-    if(!sessionData.session)throw new Error(currentLang==='es'?'No se detectó una sesión activa. Vuelve a iniciar sesión.':'No active session was detected. Please log in again.');
-
-    status(msg('logged'),'ok');
-    window.setTimeout(()=>{
-      window.location.href='./Index.html';
-    },800);
-  }catch(err){
-    status(err.message||msg('generic'),'error');
-  }finally{
-    if(b)b.disabled=false;
-  }
-});
+$('signupForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return status(msg('missing'),'error');const username=$('username').value.trim().toLowerCase(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;if(!/^[a-z0-9_.-]{3,24}$/.test(username))return status(currentLang==='es'?'Usa de 3 a 24 caracteres: letras, números, punto, guion o guion bajo.':'Use 3–24 characters: letters, numbers, dot, dash or underscore.','error');const b=e.submitter;b.disabled=true;try{const redirectTo=window.location.protocol==='http:'||window.location.protocol==='https:'?window.location.origin+window.location.pathname:undefined;const {data,error}=await sb.auth.signUp({email,password,options:{data:{username},emailRedirectTo:redirectTo}});if(error)throw error;sessionStorage.setItem('msv_pending_email',email);sessionStorage.setItem('msv_pending_username',username);$('signupForm').classList.add('hidden');$('verifyPanel').classList.remove('hidden');$('heading').textContent=currentLang==='es'?'Confirma tu correo':'Confirm your email';$('intro').textContent=msg('sent');status(msg('sent'),'ok')}catch(err){status(/username|duplicate|unique/i.test(err.message)?msg('duplicate'):err.message||msg('generic'),'error')}finally{b.disabled=false}});
+$('checkVerified').addEventListener('click',async()=>{if(!sb)return status(msg('missing'),'error');const b=$('checkVerified');b.disabled=true;try{let {data,error}=await sb.auth.getSession();if(error)throw error;let session=data.session;if(!session){const refreshed=await sb.auth.refreshSession();if(refreshed.error)throw refreshed.error;session=refreshed.data.session;}if(!session||!session.user){status(currentLang==='es'?'Todavía no detectamos la verificación. Abre el enlace del correo en este mismo navegador y vuelve a pulsar aquí.':'We cannot detect verification yet. Open the email link in this same browser, then press here again.','error');return;}const user=session.user;if(!user.email_confirmed_at&&!user.confirmed_at){status(currentLang==='es'?'Tu correo todavía no aparece como confirmado. Abre el enlace del mensaje.':'Your email is not confirmed yet. Open the link in your email.','error');return;}const username=sessionStorage.getItem('msv_pending_username')||user.user_metadata?.username;if(username){const {error:profileError}=await sb.from('profiles').upsert({id:user.id,username},{onConflict:'id'});if(profileError)throw profileError;}sessionStorage.removeItem('msv_pending_email');sessionStorage.removeItem('msv_pending_username');status(msg('verified'),'ok');$('verifyPanel').classList.add('hidden');$('heading').textContent=currentLang==='es'?'¡Bienvenido a MSOVERLAY!':'Welcome to MSOVERLAY!';setTimeout(()=>{window.location.replace(MSV_HOME_URL)},900);}catch(err){status(err.message||msg('generic'),'error')}finally{b.disabled=false}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return status(msg('missing'),'error');const b=e.submitter;b.disabled=true;try{const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;if(!data?.session)throw new Error(currentLang==='es'?'La sesión no se pudo establecer. Inténtalo otra vez.':'The session could not be established. Please try again.');status(msg('logged'),'ok');setTimeout(()=>{window.location.replace(MSV_HOME_URL)},900)}catch(err){status(err.message||msg('generic'),'error')}finally{b.disabled=false}});
 language(currentLang);
 </script></body></html>
