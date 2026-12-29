@@ -356,6 +356,19 @@ body.live-overlay #projectionContent .mso-matchhead>b span{font-size:1.2em!impor
 </style>
 <style>
 .tournament-bracket{display:flex;gap:18px;overflow:auto;padding:12px 4px 18px;min-height:260px;align-items:stretch}.tb-round{min-width:190px;flex:1;display:flex;flex-direction:column;gap:12px}.tb-round h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8fa3bc;margin:0 0 4px}.tb-match{background:#111a27;border:1px solid #2b3a4e;border-radius:10px;padding:10px;display:grid;gap:7px;position:relative}.tb-player{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border-radius:6px;background:#1b2737;color:#eaf1fa;font-size:13px;min-height:34px}.tb-player.winner{background:#123c35;border:1px solid #287b68;color:#c9fff0}.tb-player.empty{color:#718096}.tb-player button{font-size:10px;padding:4px 7px}.tb-bye{font-size:10px;color:#8fa3bc;text-align:right}.tb-projection{width:100%;height:100vh;min-height:100vh;box-sizing:border-box;padding:36px;background:#101722;color:#f4f7fb;font-family:Arial,sans-serif;background-size:cover;background-position:center;overflow:hidden}.tb-projection h1{font-size:38px;margin:0 0 8px;text-align:center;letter-spacing:.04em}.tb-projection .tb-subtitle{text-align:center;color:#c1cede;margin-bottom:30px}.tb-projection .tournament-bracket{height:calc(100vh - 150px);gap:28px}.tb-projection .tb-round{min-width:220px;justify-content:space-around}.tb-projection .tb-match{background:rgba(10,17,27,.88);border-color:rgba(150,180,210,.3);padding:14px}.tb-projection .tb-player{font-size:17px;min-height:42px;background:rgba(37,52,72,.92)}.tb-projection .tb-player.winner{background:rgba(14,91,72,.95)}
+/* Presentación OBS: cuadro más equilibrado, legible y consistente en 16:9. */
+.tb-projection{display:flex;flex-direction:column;gap:10px;padding:clamp(22px,2.8vw,54px);background-color:#09111e;background-repeat:no-repeat;background-position:center;background-size:cover}
+.tb-projection h1{font-size:clamp(30px,2.6vw,48px);font-weight:800;letter-spacing:.075em;text-shadow:0 3px 18px #0009}
+.tb-projection .tb-subtitle{font-size:clamp(12px,1vw,17px);letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px;color:#b9c8da}
+.tb-projection .tournament-bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:clamp(14px,1.8vw,34px);height:auto;min-height:0;flex:1;overflow:auto;padding:12px 2px 20px}
+.tb-projection .tb-round{min-width:0;justify-content:space-around;gap:clamp(12px,1.6vw,28px)}
+.tb-projection .tb-round h3{font-size:clamp(10px,.8vw,14px);font-weight:800;letter-spacing:.16em;color:#b8c9df;padding:0 4px 8px;border-bottom:1px solid #8da5c533}
+.tb-projection .tb-match{border-radius:13px;padding:clamp(9px,.9vw,16px);gap:8px;background:rgba(7,15,27,.9);border:1px solid rgba(130,164,202,.35);box-shadow:0 8px 24px #0003;backdrop-filter:blur(5px)}
+.tb-projection .tb-player{font-size:clamp(13px,1.05vw,19px);font-weight:650;min-height:clamp(38px,3.2vw,54px);padding:8px 12px;border:1px solid rgba(150,177,208,.12);border-radius:8px}
+.tb-projection .tb-player.winner{border-color:#35b995;box-shadow:inset 3px 0 #35b995}
+.tb-projection .tb-player.empty{opacity:.72}
+@media(max-width:900px){.tb-projection{overflow:auto}.tb-projection .tournament-bracket{grid-auto-columns:minmax(210px,72vw);flex:none;min-height:65vh}}
+
 @media(max-width:900px){#page-tournament .grid{grid-template-columns:1fr!important}}
 </style></head>
 <body>
@@ -690,7 +703,7 @@ function syncMarkerToOverlay(){
   pairs.forEach(([from,to])=>{if($(from)&&$(to))$(to).value=$(from).value;});
   setOverlayPhaseFromMarker($('phase')?.value);
   updateOverlay();
-  if(!window.msoApplyingLiveMarker)scheduleOverlaySync();
+  if(!window.msoApplyingLiveMarker&&!window.msoRestoringMarkerState)scheduleOverlaySync();
  }finally{msoSyncingMatchOverlay=false;}
 }
 function syncOverlayToMarker(){
@@ -927,6 +940,22 @@ async function copyLink(type){
 }
 const MARKER_LIVE_FIELDS=['game','style','event','phase','round','extra','p1','p2','c1','c2','country1','country2','s1','s2'];
 let markerLiveSyncTimer=null,markerLiveWriteQueue=Promise.resolve();
+window.msoRestoringMarkerState=false;
+window.msoMarkerBootstrapping=true;
+async function restoreMarkerLiveEditor(){
+ const token=localStorage.getItem('mso_marker_live_token');
+ if(!token||!supabaseClient){window.msoMarkerBootstrapping=false;return;}
+ window.msoRestoringMarkerState=true;
+ try{
+  const {data,error}=await supabaseClient.rpc('msv_get_live_state',{p_token:token});
+  if(error||!data)return;
+  const state=data.data?.state||data.state||{};
+  MARKER_LIVE_FIELDS.forEach(k=>{if(state[k]!==undefined&&$(k))$(k).value=state[k]??'';});
+  if($('game')?.value)refreshMarkerStyleOptions();
+  updateMarker();
+ }catch(e){console.warn('No se pudo restaurar el último marcador compartido:',e);}
+ finally{window.msoRestoringMarkerState=false;}
+}
 function getMarkerLiveState(){return Object.fromEntries(MARKER_LIVE_FIELDS.map(k=>[k,$(k)?.value??'']));}
 async function publishMarkerState(){
  if(!supabaseClient)throw new Error('Supabase no está disponible');
@@ -941,7 +970,7 @@ async function publishMarkerState(){
 }
 function scheduleMarkerLiveSync(){
  const token=localStorage.getItem('mso_marker_live_token');
- if(!token||!supabaseClient||document.body.classList.contains('live-marker'))return;
+ if(!token||!supabaseClient||window.msoMarkerBootstrapping||window.msoRestoringMarkerState||document.body.classList.contains('live-marker'))return;
  if(markerLiveSyncTimer)clearTimeout(markerLiveSyncTimer);
  markerLiveSyncTimer=setTimeout(()=>{
   markerLiveWriteQueue=markerLiveWriteQueue.then(async()=>{
@@ -1018,14 +1047,15 @@ async function loadMarkerFromToken(token){
   await renderLiveMarkerState(data);
   if(window.msoLiveMarkerPoll)clearInterval(window.msoLiveMarkerPoll);
   let last=JSON.stringify(data.data||data);
-  window.msoLiveMarkerPoll=setInterval(async()=>{
+  let pollingMarker=false;const refreshMarkerLive=async()=>{
+   if(pollingMarker||document.hidden)return;pollingMarker=true;
    try{
     const fresh=await supabaseClient.rpc('msv_get_live_state',{p_token:token});
     if(fresh.error||!fresh.data)return;
     const next=fresh.data.data||fresh.data,signature=JSON.stringify(next);
     if(signature!==last){last=signature;await renderLiveMarkerState(next)}
-   }catch(e){console.error('Error comprobando cambios del marcador:',e)}
-  },1000);
+   }catch(e){console.error('Error comprobando cambios del marcador:',e)}finally{pollingMarker=false;}
+  };window.msoLiveMarkerPoll=setInterval(refreshMarkerLive,750);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMarkerLive();});
  }catch(e){
   console.error('Error al cargar marcador compartido:',e);
   content.innerHTML=`<div style="color:white;background:#171014;padding:24px;border:1px solid #713b3b;border-radius:12px;max-width:600px;text-align:center;font:14px system-ui"><h2>No se pudo cargar el marcador</h2><p>${esc(e.message||'Error al recuperar los datos')}</p></div>`;
@@ -1141,7 +1171,7 @@ function resetEditorsForFreshVisit(){
  // Cada visita normal comienza con un enlace nuevo: no reutilizar el token anterior,
  // porque el editor vacío podría sobrescribir los datos del enlace OBS previo.
  if(markerLiveSyncTimer){clearTimeout(markerLiveSyncTimer);markerLiveSyncTimer=null;}
- localStorage.removeItem('mso_marker_live_token');
+ // Se conserva el token del enlace OBS para que siga siendo el mismo al volver a abrir el editor.
  // Cada visita normal comienza sin datos de la sesión anterior. Se conservan el catálogo,
  // los diseños publicados y los enlaces compartidos; solo se limpian los datos editables.
  localStorage.removeItem('mso_draft');
@@ -1156,6 +1186,7 @@ function resetEditorsForFreshVisit(){
 if(!location.hash.startsWith('#project-marker')&&!location.hash.startsWith('#marker-live')&&!location.hash.startsWith('#overlay-live')&&!location.hash.startsWith('#project-overlay')&&!location.hash.startsWith('#tournament-live'))resetEditorsForFreshVisit();
 if(!location.hash.startsWith('#project-marker')&&!location.hash.startsWith('#marker-live')&&!location.hash.startsWith('#overlay-live')&&!location.hash.startsWith('#project-overlay')&&!location.hash.startsWith('#tournament-live'))restoreTrainingBackground();
 ['fighter1','fighter2','kameoFighter1','kameoFighter2'].forEach(k=>$(k).style.visibility='hidden');updateMarker();updateOverlay();newMarkerDesign();$('statMatches').textContent=matches.length;$('statStyles').textContent=0;window.msoCatalogReadyPromise=connectSupabaseCatalog();
+window.msoCatalogReadyPromise.then(()=>restoreMarkerLiveEditor()).catch(e=>{window.msoMarkerBootstrapping=false;console.warn('No se pudo restaurar el marcador compartido:',e);});
 if(location.hash.startsWith('#project-marker')){openMarkerProjectionFromLink()}if(location.hash.startsWith('#marker-live')){const hashText=location.hash.slice(1);const token=new URLSearchParams(hashText.split('?')[1]||'').get('token');if(token){loadMarkerFromToken(token)}else{document.body.classList.add('live-marker');$('projection').classList.remove('hide');$('projectionContent').innerHTML='<div style="color:white">Enlace incompleto: falta el identificador del marcador.</div>';}}if(location.hash.startsWith('#overlay-live')||location.hash.startsWith('#project-overlay')){const hashText=location.hash.slice(1);const token=new URLSearchParams(hashText.split('?')[1]||'').get('token');if(token){loadOverlayFromToken(token)}else{document.body.classList.add('live-overlay');$('projection').classList.remove('hide');$('projectionContent').innerHTML='<div style="color:white">Enlace incompleto: falta el identificador del overlay.</div>';}}
 if(supabaseClient){applyAdminAccess(null);renderAccountProfile(null);supabaseClient.auth.getSession().then(({data})=>{applyAdminAccess(data.session?.user||null);renderAccountProfile(data.session?.user||null);});supabaseClient.auth.onAuthStateChange((event,session)=>{applyAdminAccess(session?.user||null);renderAccountProfile(session?.user||null);if(catalogReady)renderCatalogCharacters();if(event==='PASSWORD_RECOVERY'){$('passwordRecoveryModal').style.display='flex';$('recoveryStatus').textContent='';}});}
 
@@ -1178,7 +1209,7 @@ function tournamentOpenLink(){if(!msoTournament.id)return toast('Primero genera 
 async function tournamentUploadBg(){try{const f=$('tournamentBgFile').files?.[0];if(!f)throw new Error('Selecciona una imagen primero.');if(!msoTournament.id)throw new Error('Genera el cuadro antes de subir el fondo.');if(f.size>8*1024*1024)throw new Error('La imagen debe pesar menos de 8 MB.');const im=new Image(),url=URL.createObjectURL(f);await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=url;});const ratio=im.width/im.height;URL.revokeObjectURL(url);if(Math.abs(ratio-16/9)>.015)throw new Error(`La imagen debe ser 1920 × 1080 o mantener relación 16:9. La seleccionada es ${im.width} × ${im.height}.`);const publicUrl=await uploadOverlayFile(f,msoTournament.id,'background');msoTournament.data.background=publicUrl;await tournamentSave();$('tournamentStatus').textContent='Fondo subido y guardado correctamente.';toast('Fondo de torneo actualizado.');}catch(e){toast(e.message||'No se pudo subir el fondo');}}
 async function tournamentResetBg(){if(!msoTournament.id)return toast('No hay torneo activo.');msoTournament.data.background='';try{await tournamentSave();$('tournamentBgFile').value='';$('tournamentStatus').textContent='Fondo restablecido.';toast('Fondo restablecido.');}catch(e){toast(e.message||'No se pudo restablecer el fondo');}}
 async function tournamentLoadPublic(id){document.body.classList.add('live-tournament');const root=document.createElement('div');root.id='tournamentPublic';root.className='tb-projection';root.innerHTML='<h1>CUADRO DE TORNEO</h1><div class="tb-subtitle">Cargando torneo…</div><div id="tournamentPublicBracket" class="tournament-bracket"></div>';document.body.innerHTML='';document.body.appendChild(root);let last='';async function refresh(){try{const {data,error}=await supabaseClient.rpc('msv_tournament_get',{p_id:id});if(error)throw error;if(!data?.data)throw new Error('No se encontró este torneo.');const sig=JSON.stringify(data.data);if(sig===last)return;last=sig;msoTournament.data=data.data;root.style.backgroundImage=data.data.background?`url("${String(data.data.background).replace(/"/g,'%22')}")`:'';root.querySelector('h1').textContent=data.data.name||'CUADRO DE TORNEO';root.querySelector('.tb-subtitle').textContent='Resultados y enfrentamientos · Actualización en directo';tournamentRender('tournamentPublicBracket',true);}catch(e){root.innerHTML=`<div style="margin:auto;text-align:center"><h2>No se pudo cargar el torneo</h2><p>${esc(e.message||'Error de conexión')}</p></div>`;}}
-await refresh();if(msoTournamentPoll)clearInterval(msoTournamentPoll);msoTournamentPoll=setInterval(refresh,1500);}
+await refresh();if(msoTournamentPoll)clearInterval(msoTournamentPoll);let polling=false;const safeRefresh=async()=>{if(polling||document.hidden)return;polling=true;try{await refresh();}finally{polling=false;}};msoTournamentPoll=setInterval(safeRefresh,750);document.addEventListener('visibilitychange',()=>{if(!document.hidden)safeRefresh();});}
 async function tournamentRestoreEditor(){const id=localStorage.getItem('mso_tournament_id'),key=localStorage.getItem('mso_tournament_key');if(!id||!key)return;msoTournament.id=id;msoTournament.editKey=key;try{const {data,error}=await supabaseClient.rpc('msv_tournament_get',{p_id:id});if(error||!data?.data)return;msoTournament.data=data.data;$('tournamentName').value=data.data.name||'';$('tournamentPlayers').value=(data.data.players||[]).map(p=>p.name).join('\n');$('tournamentHeading').textContent=data.data.name||'Vista del cuadro';tournamentRender();$('tournamentStatus').textContent='Torneo anterior recuperado en este navegador.';}catch(e){console.warn('No se pudo recuperar el torneo anterior',e);}}
 
 if(location.hash.startsWith('#tournament-live')){const tid=new URLSearchParams(location.hash.split('?')[1]||'').get('id');if(tid&&/^[0-9a-f-]{36}$/i.test(tid)){tournamentLoadPublic(tid)}else{document.body.innerHTML='<div style="padding:40px;color:white;background:#101722">Enlace de torneo incompleto.</div>';}}
