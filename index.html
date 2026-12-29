@@ -774,6 +774,14 @@ function changeScore(id,delta){
 }
 function markerFieldValue(key){const map={phase:'phase',round:'round',p1:'p1',p2:'p2',c1:'c1',c2:'c2',s1:'s1',s2:'s2',extra:'extra',event:'event',vs:null};if(key==='vs')return 'VS';if(key==='flag1'||key==='flag2')return '';return map[key]?($(map[key])?.value||''):'';}
 function updateMarker(){syncMarkerToOverlay();renderMarkerPreview();if(!window.msoApplyingLiveMarker)scheduleMarkerLiveSync();}
+// Respaldo global: captura cambios de controles del editor aunque un componente
+// personalizado no propague el evento input de forma consistente.
+document.addEventListener('change',ev=>{
+ const id=ev.target?.id;
+ if(['game','style','event','phase','round','extra','p1','p2','c1','c2','country1','country2','s1','s2'].includes(id)){
+  if(id==='style')renderMarkerPreview();else updateMarker();
+ }
+},true);
 function swapPlayers(){
  const pairs=[
   ['p1','p2'],['c1','c2'],['country1','country2'],['s1','s2'],
@@ -1209,7 +1217,13 @@ async function openMarkerProjectionFromLink(){
 }
 function closeProjection(){$('projection').classList.add('hide');$('projectionContent').innerHTML=''}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-['game','event','phase','round','extra','p1','p2','c1','c2','country1','country2','s1','s2'].forEach(k=>$(k).addEventListener('input',updateMarker));$('style').addEventListener('change',()=>{renderMarkerPreview();scheduleMarkerLiveSync()});
+// Sincronizar tanto al escribir como al confirmar controles tipo select.
+['game','event','phase','round','extra','p1','p2','c1','c2','country1','country2','s1','s2'].forEach(k=>{
+ const field=$(k);if(!field)return;
+ field.addEventListener('input',updateMarker);
+ field.addEventListener('change',updateMarker);
+});$('style').addEventListener('input',()=>{renderMarkerPreview();scheduleMarkerLiveSync()});
+$('style').addEventListener('change',()=>{renderMarkerPreview();scheduleMarkerLiveSync()});
 ['ogame','oevent','op1','op2','char1','char2','kameo1','kameo2','ocountry1','ocountry2','oclan1','oclan2','oscore1','oscore2','osetformat','ophase'].forEach(k=>$(k).addEventListener('input',()=>{if(k==='ogame')refreshOverlayCharacters();else updateOverlay();scheduleOverlaySync();}));
 $('game').addEventListener('change',()=>{refreshGameCatalog();updateMarker()});$('ogame').addEventListener('change',()=>{refreshOverlayCharacters();updateOverlay();scheduleOverlaySync();});
 $('catalogGame').addEventListener('change',renderCatalogCharacters);$('catalogSearch').addEventListener('input',renderCatalogCharacters);
