@@ -370,6 +370,43 @@ body.live-overlay #projectionContent .mso-matchhead>b span{font-size:1.2em!impor
 @media(max-width:900px){.tb-projection{overflow:auto}.tb-projection .tournament-bracket{grid-auto-columns:minmax(210px,72vw);flex:none;min-height:65vh}}
 
 @media(max-width:900px){#page-tournament .grid{grid-template-columns:1fr!important}}
+
+/* MSOVERLAY · acabado profesional del gestor de torneos */
+#page-tournament{max-width:100%;padding-bottom:34px}
+#page-tournament .pagehead{align-items:flex-end;gap:18px;margin-bottom:20px}
+#page-tournament .pagehead .actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#page-tournament .grid{grid-template-columns:minmax(280px,320px) minmax(0,1fr)!important;gap:20px!important;align-items:start!important}
+#page-tournament .grid>.card{min-width:0;border:1px solid rgba(105,151,202,.22);border-radius:16px;background:linear-gradient(160deg,rgba(15,35,60,.96),rgba(8,20,37,.98));box-shadow:0 14px 38px rgba(0,0,0,.18);padding:20px!important}
+#page-tournament .cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+#page-tournament .cardhead h2{font-size:15px;font-weight:800;letter-spacing:.02em}
+#page-tournament label{display:block;color:#b9cbe0;font-size:11px;font-weight:750;letter-spacing:.045em;margin:4px 0 7px}
+#page-tournament input,#page-tournament textarea{width:100%;box-sizing:border-box;border:1px solid #29415f;border-radius:9px;background:#081629;color:#f4f8ff;padding:11px 12px;font:500 13px Inter,system-ui,sans-serif;outline:none;transition:border-color .18s,box-shadow .18s}
+#page-tournament input:focus,#page-tournament textarea:focus{border-color:#22a8ed;box-shadow:0 0 0 3px rgba(34,168,237,.13)}
+#page-tournament textarea{min-height:210px;resize:vertical;line-height:1.7}
+#page-tournament .btn{border-radius:10px;min-height:38px;padding:9px 14px;font-weight:750;letter-spacing:.01em;transition:transform .16s,filter .16s,box-shadow .16s}
+#page-tournament .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+#page-tournament .btn.primary{box-shadow:0 8px 20px rgba(0,130,255,.2)}
+#page-tournament .grid>.card:first-child>.btn,#page-tournament .grid>.card:first-child>button{width:100%;justify-content:center}
+#page-tournament #tournamentStatus{display:block;min-height:18px;color:#9cb6d1;font-size:11px;line-height:1.5}
+#page-tournament #tournamentLinkHint{display:block;overflow-wrap:anywhere;color:#75c8f5;font-size:10px}
+#page-tournament .grid>.card:last-child{padding:20px!important}
+#page-tournament #tournamentHeading{font-size:16px;font-weight:850;letter-spacing:.035em}
+#page-tournament .tournament-bracket{gap:clamp(12px,1.2vw,20px);padding:14px 2px 18px;min-height:280px;align-items:stretch}
+#page-tournament .tb-round{min-width:180px;gap:clamp(12px,1.3vw,20px)}
+#page-tournament .tb-round h3{font-size:10px;font-weight:850;letter-spacing:.14em;color:#91a9c5;padding:0 3px 8px;border-bottom:1px solid rgba(126,164,205,.18)}
+#page-tournament .tb-match{padding:9px;gap:7px;border-radius:12px;border:1px solid rgba(118,155,194,.22);background:linear-gradient(145deg,rgba(13,27,45,.96),rgba(9,19,33,.96));box-shadow:0 7px 18px rgba(0,0,0,.12)}
+#page-tournament .tb-player{min-width:0;min-height:39px;padding:7px 8px 7px 11px;border:1px solid rgba(123,159,197,.12);border-radius:8px;background:#1b2a3d;color:#edf5ff;font-size:12px;font-weight:650;letter-spacing:.015em}
+#page-tournament .tb-player span{min-width:0;overflow-wrap:anywhere}
+#page-tournament .tb-player.winner{background:linear-gradient(110deg,rgba(14,91,72,.92),rgba(13,65,59,.92));border-color:rgba(60,195,157,.45);color:#d8fff3;box-shadow:inset 3px 0 #35c39a}
+#page-tournament .tb-player.empty{background:rgba(22,35,52,.55);border-style:dashed;color:#7e91a8}
+#page-tournament .tb-player button{flex:0 0 auto;min-width:49px;min-height:29px;padding:5px 9px;border:1px solid rgba(57,157,230,.28);border-radius:7px;background:#0d2138;color:#bfe5ff;font-size:10px;font-weight:800}
+#page-tournament .tb-player button:hover{background:#0d4774;color:#fff}
+#page-tournament .tb-bye{padding:1px 3px 0;color:#8ba3be;font-size:9px;letter-spacing:.04em}
+@media(max-width:1050px){#page-tournament .grid{grid-template-columns:1fr!important}#page-tournament .grid>.card:first-child{max-width:none}}
+@media(max-width:650px){#page-tournament .pagehead{align-items:stretch;flex-direction:column}#page-tournament .pagehead .actions{justify-content:stretch}#page-tournament .pagehead .actions .btn{flex:1}#page-tournament .grid>.card{padding:15px!important}#page-tournament .tournament-bracket{overflow-x:auto;align-items:flex-start}#page-tournament .tb-round{min-width:205px;flex:0 0 205px}}
+/* La proyección mantiene el PNG original del torneo sin recortes por cover. */
+.tb-projection{background-size:100% 100%;background-repeat:no-repeat;background-position:center}
+
 </style></head>
 <body>
 <div id="app" class="app">
@@ -418,8 +455,21 @@ body.live-overlay #projectionContent .mso-matchhead>b span{font-size:1.2em!impor
  <div class="field"><label>Juego</label><select id="game"><option value="MK1">Mortal Kombat 1</option><option value="MKX">Mortal Kombat X</option><option value="MK11">Mortal Kombat 11</option></select></div>
  <div class="field"><label>Estilo del marcador publicado</label><select id="style"><option value="">Selecciona un marcador publicado</option></select></div>
  <div class="field"><label>Torneo / evento</label><input id="event" placeholder=""></div>
- <div class="field"><label>Fase</label><select id="phase"><option>Winners Finals</option><option>Grand Finals</option><option>Losers Finals</option><option>Semifinal</option><option>Cuartos de final</option><option>Partida</option></select></div>
- <div class="field"><label>Ronda / formato</label><input id="round" value="FT3"></div>
+ <div class="field"><label>Fase del torneo</label><select id="phase">
+ <option value="Pools">Pools · Fase de grupos</option>
+ <option value="Winners Round 1">Winners Round 1</option>
+ <option value="Winners Round 2">Winners Round 2</option>
+ <option value="Top 16">Top 16</option>
+ <option value="Top 8">Top 8</option>
+ <option value="Cuartos de final">Cuartos de final</option>
+ <option value="Semifinal">Semifinales</option>
+ <option value="Winners Finals">Winners Finals</option>
+ <option value="Losers Finals">Losers Finals</option>
+ <option value="Grand Finals">Grand Finals</option>
+ </select></div>
+ <div class="field"><label>Formato de partida</label><select id="round">
+ <option>FT2</option><option selected>FT3</option><option>FT5</option><option>FT7</option><option>FT10</option>
+ </select></div>
  <div class="field"><label>Texto adicional</label><input id="extra" placeholder="Ej. Ronda 1"></div>
  </div>
  <div class="sectiontitle">Participantes</div>
@@ -763,14 +813,14 @@ function swapPlayers(){
  }
  toast('Jugadores y sus personajes intercambiados correctamente');
 }
-function resetMarker(){['event','extra','p1','p2','c1','c2'].forEach(k=>$(k).value='');['s1','s2'].forEach(k=>$(k).value='0');['country1','country2'].forEach(k=>$(k).value='');$('round').value='FT3';$('phase').value='Winners Finals';updateMarker();toast('Datos del marcador restablecidos')}
+function resetMarker(){['event','extra','p1','p2','c1','c2'].forEach(k=>$(k).value='');['s1','s2'].forEach(k=>$(k).value='0');['country1','country2'].forEach(k=>$(k).value='');$('round').value='FT3';$('phase').value='Pools';updateMarker();toast('Datos del marcador restablecidos')}
 function saveMatch(){let d={game:$('game').value,event:$('event').value,phase:$('phase').value,round:$('round').value,p1:$('p1').value||'Player 1',p2:$('p2').value||'Player 2',s1:$('s1').value||0,s2:$('s2').value||0,date:new Date().toLocaleString('es-DO')};matches.unshift(d);localStorage.setItem('mso_matches',JSON.stringify(matches));$('statMatches').textContent=matches.length;toast('Enfrentamiento guardado en este navegador')}
 function renderMatches(){if(!matches.length){$('matchList').className='empty';$('matchList').textContent='Todavía no hay enfrentamientos guardados. Crea uno desde el editor de marcador.';return}$('matchList').className='';$('matchList').innerHTML='<table class="table"><thead><tr><th>Enfrentamiento</th><th>Juego</th><th>Evento</th><th>Fecha</th></tr></thead><tbody>'+matches.map(m=>`<tr><td><b>${esc(m.p1)}</b> <span style="color:var(--accent)"> ${m.s1} — ${m.s2} </span><b>${esc(m.p2)}</b></td><td>${esc(m.game)}</td><td>${esc(m.event||m.phase)}</td><td>${esc(m.date)}</td></tr>`).join('')+'</tbody></table>'}
 function clearMatches(){matches=[];localStorage.setItem('mso_matches','[]');$('statMatches').textContent='0';renderMatches();toast('Historial eliminado')}
 function chooseStyle(el){$('style').value=el.dataset.style||'';renderMarkerPreview()}
 const MARKER_DEFAULT_ITEMS=[
  {key:'phase',label:'FASE',type:'text',x:50,y:13,size:2,color:'#ffffff'},
- {key:'round',label:'FORMATO / RONDAS',type:'text',x:50,y:22,size:2,color:'#ffd166'},
+ {key:'round',label:'FORMATO',type:'text',x:50,y:22,size:2,color:'#ffd166'},
  {key:'c1',label:'CLAN 1',type:'text',x:19,y:44,size:2,color:'#7dd3fc'},
  {key:'p1',label:'JUGADOR 1',type:'text',x:19,y:53,size:3,color:'#ffffff'},
  {key:'flag1',label:'BANDERA 1',type:'flag',x:7,y:50,size:2,color:'#ffffff'},
@@ -787,7 +837,7 @@ function markerDesignValue(item){if(item.type==='flag'){const side=String(item.c
 function markerItemHTML(item,designer){const val=markerDesignValue(item);const selected=designer&&selectedMarkerDesignItem===(item.id||item.key)?' selected':'';const opacity=Math.max(0.1,Math.min(1,Number(item.opacity??100)/100));const rotation=Number(item.rotation)||0;const bgAlpha=Math.max(0,Math.min(100,Number(item.backgroundOpacity)||0))/100;const bg=item.backgroundColor||'#000000';const bgHex=bg.replace('#','');const bgRgb=bgHex.length===6?`${parseInt(bgHex.slice(0,2),16)},${parseInt(bgHex.slice(2,4),16)},${parseInt(bgHex.slice(4,6),16)}`:'0,0,0';const style=`left:${item.x}%;top:${item.y}%;color:${item.color||'#fff'};font-size:${Math.max(.5,item.size||2)*.72}cqw;font-family:${item.font||'Inter, sans-serif'};font-weight:${item.weight||900};text-align:${item.align==='left'?'right':'left'};width:max-content;max-width:${item.maxWidth||95}%;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:${item.letterSpacing||0}px;opacity:${opacity};transform:translate(${item.align==='left'?'-100%':item.align==='center'?'-50%':'0'},-50%) rotate(${rotation}deg);text-transform:${item.textTransform||'none'};line-height:${item.lineHeight||1.05};max-width:${item.maxWidth||95}%;background:rgba(${bgRgb},${bgAlpha});border-radius:${Number(item.backgroundRadius)||0}px;-webkit-text-stroke:${(item.strokeEnabled===undefined?Number(item.strokeWidth||0)>0:Number(item.strokeEnabled)>0)?(Number(item.strokeWidth)||1):0}px ${item.strokeColor||'#000000'};text-shadow:${(item.shadowEnabled===undefined||Number(item.shadowEnabled)>0)?`0 2px ${Math.max(0,Number(item.shadowBlur??5))}px ${item.shadowColor||'#000000'}`:'none'};`;if(item.type==='flag'){if(!val&&!designer)return '';const radius=item.flagShape==='circle'?'50%':item.flagShape==='square'?'0':`${Number(item.flagRadius??5)}px`;const flagStyle=`${style};--flag-w:${(Number(item.flagWidth)||64)/19.2}cqw;--flag-h:${(Number(item.flagHeight)||42)/19.2}cqw;--flag-radius:${radius};--flag-fit:${item.flagFit||'cover'};--flag-border:${item.flagBorder||'#ffffff'};--flag-border-width:${Number(item.flagBorderWidth??1)}px`;return `<div class="marker-design-item flag-item${selected}" data-item-id="${esc(item.id||item.key)}" style="${flagStyle}">${val?`<img src="${esc(val)}" alt="bandera">`:'⚑'}</div>`;}const isDataField=['phase','round','p1','p2','c1','c2','s1','s2','extra','event'].includes(item.key);if(!designer&&isDataField&&!val)return '';return `<div class="marker-design-item${selected}" data-item-id="${esc(item.id||item.key)}" style="${style}">${esc(val||item.label)}</div>`;}
 function renderMarkerDesignCanvas(){const root=$('markerDesignCanvas');if(!root||!markerDesignDraft)return;root.style.backgroundImage=markerDesignDraft.background?`url("${markerDesignDraft.background}")`:'';root.style.backgroundSize='cover';root.style.backgroundPosition='center';root.innerHTML=(markerDesignDraft.items||[]).map(i=>markerItemHTML(i,true)).join('');root.querySelectorAll('.marker-design-item').forEach((el,index)=>{el.style.zIndex=String(index+1);el.addEventListener('pointerdown',startMarkerDrag);el.addEventListener('click',()=>selectMarkerDesignItem(el.dataset.itemId));});renderMarkerLayerList();}
 function markerItemsForDesign(design){const items=(design?.items||MARKER_DEFAULT_ITEMS).map(i=>({...i}));if(!items.some(i=>i.key==='round')){const round=MARKER_DEFAULT_ITEMS.find(i=>i.key==='round');if(round)items.push({...round});}return items;}
-function renderMarkerPreview(){const root=$('markerPreview');if(!root)return;const id=$('style')?.value;const design=(publishedPayload?.markerStyles||[]).find(x=>x.id===id)||markerDesignDraft||{background:'',items:MARKER_DEFAULT_ITEMS};root.classList.add('marker-design-canvas','preview-mode');root.style.backgroundImage=design.background?`url("${design.background}")`:'';root.style.backgroundSize='cover';root.style.backgroundPosition='center';root.style.backgroundRepeat='no-repeat';root.innerHTML=markerItemsForDesign(design).map(i=>markerItemHTML(i,false)).join('');}
+function renderMarkerPreview(){const root=$('markerPreview');if(!root)return;const id=$('style')?.value;const design=(publishedPayload?.markerStyles||[]).find(x=>x.id===id)||markerDesignDraft||{background:'',items:MARKER_DEFAULT_ITEMS};root.classList.add('marker-design-canvas','preview-mode');root.style.backgroundImage=design.background?`url("${design.background}")`:'';root.style.backgroundSize='100% 100%';root.style.backgroundPosition='center';root.style.backgroundRepeat='no-repeat';root.innerHTML=markerItemsForDesign(design).map(i=>markerItemHTML(i,false)).join('');}
 function renderMarkerLayerList(){const root=$('markerLayersList');if(!root)return;if(!markerDesignDraft?.items?.length){root.innerHTML='<div class="muted">No hay capas en este diseño.</div>';return;}root.innerHTML=markerDesignDraft.items.map((it,i)=>{const id=it.id||it.key;const label=it.type==='flag'?(it.label||'BANDERA'):(it.text||it.label||'TEXTO');return `<button type="button" class="marker-layer-row${selectedMarkerDesignItem===id?' active':''}" onclick="selectMarkerDesignItem('${esc(id)}')"><small>${i+1}</small><span>${esc(label)}</span><small>${it.type==='flag'?'⚑':'T'}</small></button>`}).reverse().join('');}
 function moveMarkerLayer(direction){if(!markerDesignDraft||!selectedMarkerDesignItem)return toast('Selecciona una capa');const a=markerDesignDraft.items;const i=a.findIndex(x=>(x.id||x.key)===selectedMarkerDesignItem);const j=Math.max(0,Math.min(a.length-1,i+direction));if(i<0||i===j)return;a.splice(j,0,a.splice(i,1)[0]);renderMarkerDesignCanvas();}
 function alignSelectedMarker(axis){const it=markerDesignDraft?.items.find(i=>(i.id||i.key)===selectedMarkerDesignItem);if(!it)return toast('Selecciona una capa');it[axis]=50;renderMarkerDesignCanvas();selectMarkerDesignItem(selectedMarkerDesignItem);}
@@ -1018,9 +1068,10 @@ async function buildMarkerProjection(source){
  clone.style.backgroundColor='transparent';clone.style.backgroundRepeat='no-repeat';
  const id=$('style')?.value,design=(publishedPayload?.markerStyles||[]).find(x=>x.id===id)||markerDesignDraft;
  const background=design?.background||'';
- const transparentBackground=background?await markerBackgroundWithoutBlack(background):'';
- clone.style.backgroundImage=transparentBackground?`url("${transparentBackground}")`:'none';
- clone.style.backgroundSize='cover';clone.style.backgroundPosition='center';
+ // Los diseños publicados son PNG de autor: se proyectan intactos.
+ // No eliminar negros ni procesar alfa, degradados, sombras o bordes.
+ clone.style.backgroundImage=background?`url("${background.replace(/"/g,'%22')}")`:'none';
+ clone.style.backgroundSize='100% 100%';clone.style.backgroundPosition='center';
  return clone;
 }
 async function renderLiveMarkerState(raw){
