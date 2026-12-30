@@ -848,13 +848,13 @@ function changeScore(id,delta){
  updateMarker();
 }
 function markerFieldValue(key){const map={phase:'phase',round:'round',p1:'p1',p2:'p2',c1:'c1',c2:'c2',s1:'s1',s2:'s2',extra:'extra',event:'event',vs:null};if(key==='vs')return 'VS';if(key==='flag1'||key==='flag2')return '';return map[key]?($(map[key])?.value||''):'';}
-function updateMarker(){syncMarkerToOverlay();renderMarkerPreview();if(!window.msoApplyingLiveMarker)scheduleMarkerLiveSync();}
+function updateMarker(){syncMarkerToOverlay();renderMarkerPreview();refreshLocalMarkerProjection();if(!window.msoApplyingLiveMarker)scheduleMarkerLiveSync();}
 // Respaldo global: captura cambios de controles del editor aunque un componente
 // personalizado no propague el evento input de forma consistente.
 document.addEventListener('change',ev=>{
  const id=ev.target?.id;
  if(['game','style','event','phase','round','extra','p1','p2','c1','c2','country1','country2','s1','s2'].includes(id)){
-  if(id==='style')renderMarkerPreview();else updateMarker();
+  if(id==='style'){renderMarkerPreview();refreshLocalMarkerProjection();scheduleMarkerLiveSync();}else updateMarker();
  }
 },true);
 function swapPlayers(){
@@ -921,6 +921,23 @@ function markerItemHTML(item,designer){const val=markerDesignValue(item);const s
 function renderMarkerDesignCanvas(){const root=$('markerDesignCanvas');if(!root||!markerDesignDraft)return;root.style.backgroundImage=markerDesignDraft.background?`url("${markerDesignDraft.background}")`:'';root.style.backgroundSize='cover';root.style.backgroundPosition='center';root.innerHTML=(markerDesignDraft.items||[]).map(i=>markerItemHTML(i,true)).join('');root.querySelectorAll('.marker-design-item').forEach((el,index)=>{el.style.zIndex=String(index+1);el.addEventListener('pointerdown',startMarkerDrag);el.addEventListener('click',()=>selectMarkerDesignItem(el.dataset.itemId));});renderMarkerLayerList();}
 function markerItemsForDesign(design){const items=(design?.items||MARKER_DEFAULT_ITEMS).map(i=>({...i}));if(!items.some(i=>i.key==='round')){const round=MARKER_DEFAULT_ITEMS.find(i=>i.key==='round');if(round)items.push({...round});}return items;}
 function renderMarkerPreview(){const root=$('markerPreview');if(!root)return;const id=$('style')?.value;const design=(publishedPayload?.markerStyles||[]).find(x=>x.id===id)||markerDesignDraft||{background:'',items:MARKER_DEFAULT_ITEMS};root.classList.add('marker-design-canvas','preview-mode');root.style.backgroundImage=design.background?`url("${design.background}")`:'';root.style.backgroundSize='100% 100%';root.style.backgroundPosition='center';root.style.backgroundRepeat='no-repeat';root.innerHTML=markerItemsForDesign(design).map(i=>markerItemHTML(i,false)).join('');}
+// Mantiene sincronizada la ventana local "Proyección" con cada cambio del editor.
+// Antes se clonaba el marcador una sola vez al abrir la ventana, por eso fase,
+// ronda, formato, nombres y puntuaciones quedaban congelados hasta reabrirla.
+let msoLocalProjectionRender=0;
+function refreshLocalMarkerProjection(){
+ const content=$('projectionContent');
+ if(!$('projection')||$('projection').classList.contains('hide')||!content?.querySelector('.mso-marker-projection'))return;
+ const seq=++msoLocalProjectionRender;
+ requestAnimationFrame(async()=>{
+  if(seq!==msoLocalProjectionRender)return;
+  try{
+   const clone=await buildMarkerProjection($('markerPreview'));
+   if(seq===msoLocalProjectionRender&&$('projection')&&!$('projection').classList.contains('hide'))content.replaceChildren(clone);
+  }catch(e){console.warn('No se pudo actualizar la proyección local del marcador:',e);}
+ });
+}
+
 function renderMarkerLayerList(){const root=$('markerLayersList');if(!root)return;if(!markerDesignDraft?.items?.length){root.innerHTML='<div class="muted">No hay capas en este diseño.</div>';return;}root.innerHTML=markerDesignDraft.items.map((it,i)=>{const id=it.id||it.key;const label=it.type==='flag'?(it.label||'BANDERA'):(it.text||it.label||'TEXTO');return `<button type="button" class="marker-layer-row${selectedMarkerDesignItem===id?' active':''}" onclick="selectMarkerDesignItem('${esc(id)}')"><small>${i+1}</small><span>${esc(label)}</span><small>${it.type==='flag'?'⚑':'T'}</small></button>`}).reverse().join('');}
 function moveMarkerLayer(direction){if(!markerDesignDraft||!selectedMarkerDesignItem)return toast('Selecciona una capa');const a=markerDesignDraft.items;const i=a.findIndex(x=>(x.id||x.key)===selectedMarkerDesignItem);const j=Math.max(0,Math.min(a.length-1,i+direction));if(i<0||i===j)return;a.splice(j,0,a.splice(i,1)[0]);renderMarkerDesignCanvas();}
 function alignSelectedMarker(axis){const it=markerDesignDraft?.items.find(i=>(i.id||i.key)===selectedMarkerDesignItem);if(!it)return toast('Selecciona una capa');it[axis]=50;renderMarkerDesignCanvas();selectMarkerDesignItem(selectedMarkerDesignItem);}
@@ -1260,6 +1277,7 @@ async function openProjection(type){
  let clone;
  if(type==='marker'){
   clone=await buildMarkerProjection(source);
+  clone.classList.add('mso-marker-projection');
  }else{
   clone=source.cloneNode(true);clone.removeAttribute('id');
   clone.style.backgroundImage=$('overlayPreview').style.backgroundImage;clone.style.backgroundSize=$('overlayPreview').style.backgroundSize;clone.style.backgroundPosition=$('overlayPreview').style.backgroundPosition;
@@ -1297,8 +1315,8 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
  const field=$(k);if(!field)return;
  field.addEventListener('input',updateMarker);
  field.addEventListener('change',updateMarker);
-});$('style').addEventListener('input',()=>{renderMarkerPreview();scheduleMarkerLiveSync()});
-$('style').addEventListener('change',()=>{renderMarkerPreview();scheduleMarkerLiveSync()});
+});$('style').addEventListener('input',()=>{renderMarkerPreview();refreshLocalMarkerProjection();scheduleMarkerLiveSync()});
+$('style').addEventListener('change',()=>{renderMarkerPreview();refreshLocalMarkerProjection();scheduleMarkerLiveSync()});
 ['ogame','oevent','op1','op2','char1','char2','kameo1','kameo2','ocountry1','ocountry2','oclan1','oclan2','oscore1','oscore2','osetformat','ophase'].forEach(k=>$(k).addEventListener('input',()=>{if(k==='ogame')refreshOverlayCharacters();else updateOverlay();scheduleOverlaySync();}));
 $('game').addEventListener('change',()=>{refreshGameCatalog();updateMarker()});$('ogame').addEventListener('change',()=>{refreshOverlayCharacters();updateOverlay();scheduleOverlaySync();});
 $('catalogGame').addEventListener('change',renderCatalogCharacters);$('catalogSearch').addEventListener('input',renderCatalogCharacters);
