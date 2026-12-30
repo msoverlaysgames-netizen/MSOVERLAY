@@ -925,17 +925,29 @@ function renderMarkerPreview(){const root=$('markerPreview');if(!root)return;con
 // Antes se clonaba el marcador una sola vez al abrir la ventana, por eso fase,
 // ronda, formato, nombres y puntuaciones quedaban congelados hasta reabrirla.
 let msoLocalProjectionRender=0;
+let msoMarkerProjectionObserver=null;
+let msoProjectionRefreshQueued=false;
 function refreshLocalMarkerProjection(){
- const content=$('projectionContent');
- if(!$('projection')||$('projection').classList.contains('hide')||!content?.querySelector('.mso-marker-projection'))return;
+ const content=$('projectionContent'),source=$('markerPreview');
+ if(!$('projection')||$('projection').classList.contains('hide')||!content?.querySelector('.mso-marker-projection')||!source)return;
+ if(msoProjectionRefreshQueued)return;
+ msoProjectionRefreshQueued=true;
  const seq=++msoLocalProjectionRender;
  requestAnimationFrame(async()=>{
+  msoProjectionRefreshQueued=false;
   if(seq!==msoLocalProjectionRender)return;
   try{
-   const clone=await buildMarkerProjection($('markerPreview'));
-   if(seq===msoLocalProjectionRender&&$('projection')&&!$('projection').classList.contains('hide'))content.replaceChildren(clone);
+   const clone=await buildMarkerProjection(source);
+   if(seq===msoLocalProjectionRender&&$('projection')&&!$('projection').classList.contains('hide')&&content.querySelector('.mso-marker-projection'))content.replaceChildren(clone);
   }catch(e){console.warn('No se pudo actualizar la proyección local del marcador:',e);}
  });
+}
+function watchLocalMarkerProjection(){
+ if(msoMarkerProjectionObserver)msoMarkerProjectionObserver.disconnect();
+ const source=$('markerPreview');
+ if(!source||!window.MutationObserver)return;
+ msoMarkerProjectionObserver=new MutationObserver(()=>refreshLocalMarkerProjection());
+ msoMarkerProjectionObserver.observe(source,{subtree:true,childList:true,characterData:true,attributes:true});
 }
 
 function renderMarkerLayerList(){const root=$('markerLayersList');if(!root)return;if(!markerDesignDraft?.items?.length){root.innerHTML='<div class="muted">No hay capas en este diseño.</div>';return;}root.innerHTML=markerDesignDraft.items.map((it,i)=>{const id=it.id||it.key;const label=it.type==='flag'?(it.label||'BANDERA'):(it.text||it.label||'TEXTO');return `<button type="button" class="marker-layer-row${selectedMarkerDesignItem===id?' active':''}" onclick="selectMarkerDesignItem('${esc(id)}')"><small>${i+1}</small><span>${esc(label)}</span><small>${it.type==='flag'?'⚑':'T'}</small></button>`}).reverse().join('');}
@@ -1284,6 +1296,7 @@ async function openProjection(type){
   clone.querySelectorAll('img[id]').forEach(img=>{const source=$(img.id);if(source?.src){img.src=source.src;img.style.visibility=source.style.visibility||'visible'}});
  }
  $('projectionContent').replaceChildren(clone);$('projection').classList.remove('hide');
+ if(type==='marker')watchLocalMarkerProjection();
 }
 async function openMarkerProjectionFromLink(){
  document.body.classList.add('live-marker');
@@ -1308,7 +1321,7 @@ async function openMarkerProjectionFromLink(){
   $('projectionContent').innerHTML='<div style="color:white;padding:24px;text-align:center">No se pudo cargar el marcador. Comprueba que el diseño esté publicado y vuelve a copiar el enlace.</div>';
  }
 }
-function closeProjection(){$('projection').classList.add('hide');$('projectionContent').innerHTML=''}
+function closeProjection(){if(msoMarkerProjectionObserver){msoMarkerProjectionObserver.disconnect();msoMarkerProjectionObserver=null;}msoLocalProjectionRender++;msoProjectionRefreshQueued=false;$('projection').classList.add('hide');$('projectionContent').innerHTML=''}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // Sincronizar tanto al escribir como al confirmar controles tipo select.
 ['game','event','phase','round','extra','p1','p2','c1','c2','country1','country2','s1','s2'].forEach(k=>{
