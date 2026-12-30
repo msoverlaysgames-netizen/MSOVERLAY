@@ -1126,19 +1126,12 @@ async function saveMarkerStateToToken(token){
 }
 async function publishMarkerState(){
  if(!supabaseClient)throw new Error('Supabase no está disponible');
- // El editor y los enlaces públicos funcionan también como visitante anónimo.
+ // El token identifica el enlace compartido, no la sesión de Supabase.
+ // Se conserva al iniciar/cerrar sesión para que OBS mantenga la misma URL.
  let token=localStorage.getItem('mso_marker_live_token');
  if(!token){token=crypto.randomUUID();localStorage.setItem('mso_marker_live_token',token);}
- // Un token queda vinculado a la cuenta que lo creó. Si se cambió de cuenta,
- // el RPC devuelve false; no se debe copiar silenciosamente un enlace que no guarda.
- let saved=await saveMarkerStateToToken(token);
- if(!saved){
-  token=crypto.randomUUID();
-  saved=await saveMarkerStateToToken(token);
-  if(!saved)throw new Error('No se pudo crear un enlace nuevo para esta cuenta. Comprueba tu conexión y vuelve a intentarlo.');
-  localStorage.setItem('mso_marker_live_token',token);
-  console.warn('El enlace anterior pertenecía a otra cuenta. Se creó un token nuevo; actualiza la URL en OBS.');
- }
+ const saved=await saveMarkerStateToToken(token);
+ if(!saved)throw new Error('Supabase no confirmó el guardado del marcador. Revisa la conexión e inténtalo otra vez.');
  return token;
 }
 function scheduleMarkerLiveSync(){
@@ -1149,16 +1142,8 @@ function scheduleMarkerLiveSync(){
    try{
     let token=localStorage.getItem('mso_marker_live_token');
     if(!token){token=crypto.randomUUID();localStorage.setItem('mso_marker_live_token',token);}
-    let saved=await saveMarkerStateToToken(token);
-    if(!saved){
-     // Token heredado de otra cuenta: separar el enlace por propietario en vez
-     // de fallar en silencio. Se avisa que OBS debe recibir el enlace nuevo.
-     token=crypto.randomUUID();
-     saved=await saveMarkerStateToToken(token);
-     if(!saved)throw new Error('Supabase no aceptó el guardado del marcador.');
-     localStorage.setItem('mso_marker_live_token',token);
-     toast('Se detectó un enlace de otra cuenta. Copia nuevamente el enlace del marcador para actualizar OBS.');
-    }
+    const saved=await saveMarkerStateToToken(token);
+    if(!saved)throw new Error('Supabase no confirmó el guardado del marcador.');
    }catch(e){console.error('Error sincronizando marcador:',e);toast(e.message||'No se pudo sincronizar el marcador.');}
   }).catch(e=>console.error('Cola de sincronización del marcador:',e));
  },180);
