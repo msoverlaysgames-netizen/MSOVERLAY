@@ -1119,32 +1119,53 @@ async function restoreMarkerLiveEditor(){
  finally{window.msoRestoringMarkerState=false;}
 }
 function getMarkerLiveState(){return Object.fromEntries(MARKER_LIVE_FIELDS.map(k=>[k,$(k)?.value??'']));}
+async function saveMarkerStateToToken(token){
+ const payload={version:1,kind:'marker',state:getMarkerLiveState()};
+ const {data:saved,error}=await supabaseClient.rpc('msv_save_live_state',{p_token:token,p_data:payload});
+ if(error)throw new Error('Supabase rechazó la actualización del marcador: '+error.message);
+ return saved===true;
+}
 async function publishMarkerState(){
  if(!supabaseClient)throw new Error('Supabase no está disponible');
  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
  if(userError)throw new Error('No se pudo comprobar la sesión: '+userError.message);
  let token=localStorage.getItem('mso_marker_live_token');
- if(!token){token=crypto.randomUUID();localStorage.setItem('mso_marker_live_token',token)}
- const payload={version:1,kind:'marker',state:getMarkerLiveState()};
- const {data:saved,error}=await supabaseClient.rpc('msv_save_live_state',{p_token:token,p_data:payload});
- if(error||saved!==true)console.error('No se pudo sincronizar el marcador:',error||'El enlace no pudo actualizarse');
+ if(!token){token=crypto.randomUUID();localStorage.setItem('mso_marker_live_token',token);}
+ // Un token queda vinculado a la cuenta que lo creó. Si se cambió de cuenta,
+ // el RPC devuelve false; no se debe copiar silenciosamente un enlace que no guarda.
+ let saved=await saveMarkerStateToToken(token);
+ if(!saved){
+  token=crypto.randomUUID();
+  saved=await saveMarkerStateToToken(token);
+  if(!saved)throw new Error('No se pudo crear un enlace nuevo para esta cuenta. Comprueba tu conexión y vuelve a intentarlo.');
+  localStorage.setItem('mso_marker_live_token',token);
+  console.warn('El enlace anterior pertenecía a otra cuenta. Se creó un token nuevo; actualiza la URL en OBS.');
+ }
  return token;
 }
 function scheduleMarkerLiveSync(){
- const token=localStorage.getItem('mso_marker_live_token');
- if(!token||!supabaseClient||window.msoMarkerBootstrapping||window.msoRestoringMarkerState||document.body.classList.contains('live-marker'))return;
+ if(!supabaseClient||window.msoMarkerBootstrapping||window.msoRestoringMarkerState||document.body.classList.contains('live-marker'))return;
  if(markerLiveSyncTimer)clearTimeout(markerLiveSyncTimer);
  markerLiveSyncTimer=setTimeout(()=>{
   markerLiveWriteQueue=markerLiveWriteQueue.then(async()=>{
    try{
     const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-    if(userError)throw userError;
-    const payload={version:1,kind:'marker',state:getMarkerLiveState()};
-    const {data:saved,error}=await supabaseClient.rpc('msv_save_live_state',{p_token:token,p_data:payload});
-    if(error||saved!==true)console.error('No se pudo sincronizar el marcador:',error||'El enlace no pudo actualizarse');
-   }catch(e){console.error('Error sincronizando marcador:',e)}
-  });
- },250);
+    if(userError)throw new Error('No se pudo comprobar la sesión: '+userError.message);
+    let token=localStorage.getItem('mso_marker_live_token');
+    if(!token){token=crypto.randomUUID();localStorage.setItem('mso_marker_live_token',token);}
+    let saved=await saveMarkerStateToToken(token);
+    if(!saved){
+     // Token heredado de otra cuenta: separar el enlace por propietario en vez
+     // de fallar en silencio. Se avisa que OBS debe recibir el enlace nuevo.
+     token=crypto.randomUUID();
+     saved=await saveMarkerStateToToken(token);
+     if(!saved)throw new Error('Supabase no aceptó el guardado del marcador.');
+     localStorage.setItem('mso_marker_live_token',token);
+     toast('Se detectó un enlace de otra cuenta. Copia nuevamente el enlace del marcador para actualizar OBS.');
+    }
+   }catch(e){console.error('Error sincronizando marcador:',e);toast(e.message||'No se pudo sincronizar el marcador.');}
+  }).catch(e=>console.error('Cola de sincronización del marcador:',e));
+ },180);
 }
 // Procesa únicamente el fondo del estilo del marcador: conserva el arte y convierte
 // los píxeles negros en transparencia real para que OBS muestre lo que hay detrás.
